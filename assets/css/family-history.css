@@ -1,0 +1,53 @@
+.family-history { min-inline-size: 0; overflow-wrap: anywhere; }
+.family-history h4 { margin: 0; }
+.family-tree, .family-branch, .family-history { display: grid; gap: .75rem; }
+.family-history[hidden] { display: none; }
+.family-branches, .family-grandparents, .family-assessment, .family-editor form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+}
+.family-branch, .family-relative, .family-self, .family-other, .family-assessment section, .family-editor {
+    padding: .75rem;
+    border: 1px solid var(--border);
+    border-radius: .6rem;
+    background: var(--navy-secondary);
+}
+.family-relative, .family-self { background: var(--surface-card); }
+.family-grandparents, .family-self, .family-branches, .family-branch { position: relative; }
+.family-grandparents::after, .family-self::before, .family-branch::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 50%;
+    block-size: .75rem;
+    border-inline-start: 1px solid var(--primary);
+    opacity: .55;
+}
+.family-self::before { inset-block-start: auto; inset-block-end: 100%; }
+.family-branch::after, .family-self::before { block-size: .375rem; }
+.family-branches::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(100% + .375rem);
+    inset-inline: calc(25% - .1875rem);
+    border-block-start: 1px solid var(--primary);
+    opacity: .55;
+}
+.family-self { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; border-color: var(--primary); }
+.family-history summary { min-block-size: 2rem; cursor: pointer; font-weight: 650; }
+.family-history summary:is(:hover, :focus-visible), .family-history details[open] > summary { color: var(--primary); }
+.family-entry, .family-other > .family-relative { margin-block-start: .5rem; }
+.family-entry { padding-block-start: .5rem; border-block-start: 1px solid var(--border); }
+.family-entry dd { margin-inline-start: 0; margin-block-end: .4rem; }
+.family-editor label { display: grid; gap: .3rem; }
+.family-editor :is(input, select) { inline-size: 100%; min-inline-size: 0; }
+.family-editor form { align-items: end; }
+.family-editor [role="status"] { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 680px) {
+    .family-grandparents { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 440px) {
+    .family-assessment, .family-editor form { grid-template-columns: minmax(0, 1fr); }
+    .family-branch, .family-relative { padding: .45rem; }
+}

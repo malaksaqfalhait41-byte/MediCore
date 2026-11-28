@@ -1,0 +1,30 @@
+.login-layout { padding: clamp(1.25rem, 5vw, 3rem) 1rem; }
+.login-content { width: min(100%, 29rem); margin-inline: auto; padding: clamp(1rem, 4vw, 1.9rem); }
+.login-content h1 { font-size: clamp(1.9rem, 4vw, 2.45rem); }
+.login-intro { margin: .45rem 0 1.15rem; font-size: .92rem; }
+.demo-panel { padding: .75rem .85rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--blue-soft); }
+.demo-panel h2 { color: var(--primary); font-size: .75rem; letter-spacing: .09em; text-transform: uppercase; }
+.demo-panel p, .demo-accounts { font-size: .85rem; }
+.demo-panel p { margin-top: .35rem; }
+.demo-fill { margin-top: .35rem; padding: .2rem 0; border: 0; background: transparent; color: var(--primary); font-size: .85rem; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
+#login-form { margin-top: .9rem; }
+#login-form > label { display: block; margin: .65rem 0 .25rem; font-size: .88rem; font-weight: 650; }
+.password-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+#password-toggle { min-width: 4rem; }
+.login-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; margin-top: .75rem; font-size: .85rem; }
+.remember { display: inline-flex; align-items: center; gap: .35rem; }
+.remember input { accent-color: var(--primary); }
+.remember-help { color: var(--muted); font-size: .8rem; }
+.login-submit { width: 100%; margin-top: .85rem; }
+.login-status:not(:empty) { margin-top: .65rem; padding: .55rem .7rem; border-radius: .5rem; background: var(--blue-soft); font-size: .85rem; }
+.login-status.is-success { background: var(--success-surface); color: var(--success-text); border-left: 3px solid var(--success); }
+.login-status.is-error { background: var(--error-surface); }
+.field-error, .login-status.is-error { color: var(--error-text); }
+.field-error { margin-top: .25rem; font-size: .85rem; }
+#login-form [aria-invalid="true"] { border-color: var(--error-text); }
+#doctor-workspace { width: 100%; margin-top: .6rem; }
+.demo-accounts { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.demo-accounts summary { cursor: pointer; font-weight: 650; }
+.demo-accounts ul { margin: .4rem 0 0; padding-inline-start: 1.25rem; }
+
+#identifier, #password { direction: ltr; text-align: left; }

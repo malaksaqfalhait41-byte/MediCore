@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="MediCore is a unified electronic health records prototype for coordinated care across facilities.">
+    <title>MediCore | Palestine Healthcare Network</title>
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/bilingual.css">
+    <script src="assets/js/arabic.js?v=citizen" defer></script>
+    <script src="assets/js/language.js?v=copy-review" defer></script>
+    <link rel="stylesheet" href="assets/css/home.css">
+    <link rel="stylesheet" href="assets/css/home-sections.css">
+    <link rel="stylesheet" href="assets/css/demo-media.css">
+    <link rel="stylesheet" href="assets/css/product-tour.css">
+    <script src="assets/js/product-tour.js" defer></script>
+    <script src="assets/js/home-sections.js" defer></script>
+    <script src="assets/js/dashboard-data.js" defer></script>
+    <link rel="stylesheet" href="assets/css/hospital-network.css">
+    <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/hospital-data.js" defer></script>
+    <script src="assets/js/hospital-network.js" defer></script>
+    <script src="assets/js/hero-motion.js" defer></script>
+</head>
+<body class="home-page">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header" id="home">
+        <div class="container header-inner">
+            <a class="brand brand-logo" href="#home"><img src="assets/images/medicore-dark.svg" alt="MediCore" width="1728" height="419"></a>
+            <button class="button button-outline language-switch" type="button" data-language-switch data-language-pair aria-label="Switch to Arabic" hidden><span lang="en" aria-hidden="true">EN</span><span aria-hidden="true">/</span><span lang="ar" aria-hidden="true">عربي</span></button>
+            <button class="button button-outline menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" hidden>Menu</button>
+            <nav id="navigation" aria-label="Main navigation">
+                <div class="home-nav-links">
+                    <a href="#home">Home</a>
+                    <a href="#features">Platform</a>
+                    <a href="#workflow">How It Works</a>
+                </div>
+                <div class="home-nav-portals">
+                    <a class="button button-outline" href="pages/login.html?role=patient">Citizen Login</a>
+                    <a class="button button-outline" href="pages/login.html?role=doctor">Doctor Login</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero living-hero" aria-labelledby="hero-title">
+            <div class="hero-light" aria-hidden="true"></div>
+            <canvas class="hero-field" aria-hidden="true"></canvas>
+            <div class="container hero-inner">
+                <div class="hero-editorial">
+                    <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Palestine Healthcare Network</p>
+                    <h1 id="hero-title">One Citizen.<br>One Health Record.<br><em>For Life.</em></h1>
+                    <p class="hero-copy">MediCore proposes a lifelong health record for every Palestinian citizen, established at birth and available whether or not they have ever needed care.</p>
+                    <div class="actions">
+                        <a class="button button-primary" href="#features">Explore MediCore <span class="button-arrow" aria-hidden="true">↓</span></a>
+                        <a class="button button-outline" href="pages/login.html?role=patient">Citizen Login</a>
+                        <a class="button button-outline" href="pages/login.html?role=doctor">Doctor Login <span class="button-arrow" aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
+
+                <figure class="network" aria-labelledby="network-caption">
+                    <figcaption>
+                        <span id="network-caption"><span class="signal" aria-hidden="true"></span> Proposed Hospital Network</span>
+                        <button class="button button-outline network-pause" type="button" hidden>Pause network</button>
+                    </figcaption>
+                    <div class="network-map">
+                        <svg class="connections" preserveAspectRatio="none" aria-hidden="true">
+                            <defs>
+                                <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="var(--home-blue)" opacity=".2"/></pattern>
+                            </defs>
+                            <rect width="100%" height="100%" fill="url(#dot-grid)"/>
+                            <path class="connection" id="network-connection-0"/>
+                            <path class="connection" id="network-connection-1"/>
+                            <path class="connection" id="network-connection-2"/>
+                            <path class="connection" id="network-connection-3"/>
+                            <circle class="network-pulse" r="2.5" visibility="hidden"/>
+                            <circle class="network-pulse" r="2.5" visibility="hidden"/>
+                            <circle class="network-pulse" r="2.5" visibility="hidden"/>
+                            <circle class="network-pulse" r="2.5" visibility="hidden"/>
+                        </svg>
+                        <div class="hospital-node" hidden>
+                            <span class="node-symbol" aria-hidden="true">+</span><span class="network-label"><strong></strong><small></small></span>
+                        </div>
+                        <div class="hospital-node" hidden>
+                            <span class="node-symbol" aria-hidden="true">+</span><span class="network-label"><strong></strong><small></small></span>
+                        </div>
+                        <div class="hospital-node" hidden>
+                            <span class="node-symbol" aria-hidden="true">+</span><span class="network-label"><strong></strong><small></small></span>
+                        </div>
+                        <div class="hospital-node" hidden>
+                            <span class="node-symbol" aria-hidden="true">+</span><span class="network-label"><strong></strong><small></small></span>
+                        </div>
+                        <div class="network-record">
+                            <span class="record-id"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 9h6m-3-3v6m-3 4h6"/></svg> MC-0001</span>
+                            <strong>Unified Medical Record</strong>
+                            <span aria-hidden="true">&nbsp;</span>
+                        </div>
+                    </div>
+                    <p class="network-status" id="network-instructions" aria-hidden="true">&nbsp;</p>
+                    <p class="network-status" id="network-error" role="status" hidden></p>
+                </figure>
+            </div>
+        </section>
+
+        <section id="features" class="connected-section" aria-labelledby="connected-title">
+            <div class="container connected" data-reveal>
+                <div class="connected-copy">
+                    <p class="eyebrow">Shared care across facilities</p>
+                    <h2 class="editorial-title" id="connected-title">Healthcare,<br><em>finally connected.</em></h2>
+                    <p class="section-copy">See how a shared record could follow a patient from Rafidia to An-Najah. Play the handoff to see the fictional referral move between teams.</p>
+                </div>
+                <figure class="handoff" aria-labelledby="handoff-title">
+                    <figcaption><strong id="handoff-title">Referral handoff</strong><span class="badge badge-blue">Fictional example</span></figcaption>
+                    <div class="handoff-route">
+                        <div><span class="handoff-icon" aria-hidden="true">+</span><div><strong>Rafidia Governmental Hospital</strong><span>Referring facility · Nablus</span></div></div>
+                        <div class="handoff-segment" aria-hidden="true"><span></span></div>
+                        <div><span class="handoff-icon" aria-hidden="true">+</span><div><strong>An-Najah National University Hospital</strong><span>Receiving facility · Nablus</span></div></div>
+                    </div>
+                    <div class="handoff-record"><strong>Specialist referral</strong><span>MC-DEMO-014 · 12 Mar 2026</span></div>
+                    <div class="handoff-controls"><button id="replay-handoff" class="button button-outline" type="button" hidden>Play handoff <span aria-hidden="true">→</span></button><p id="handoff-status" role="status">Sample record ready to share.</p></div>
+                </figure>
+                <dl class="connected-features">
+                    <div>
+                        <dt><span class="connected-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5m-9.5-12v5M8 10.5h5"/></svg></span>Patient lookup</dt>
+                        <dd>Find the right history by patient ID.</dd>
+                    </div>
+                    <div>
+                        <dt><span class="connected-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 12h2l2-4 2 7 1-3h1"/></svg></span>One record across hospitals</dt>
+                        <dd>See visits and referrals in one timeline.</dd>
+                    </div>
+                    <div>
+                        <dt><span class="connected-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-3 7-9V5l-7-3-7 3v8c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></svg></span>Separate portals</dt>
+                        <dd>Doctors review patient histories. Patients view their own records.</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <section id="demo" class="timeline-section" aria-labelledby="record-title">
+            <div class="container timeline-layout" data-reveal>
+                <div>
+                    <p class="eyebrow">Interactive record preview</p>
+                    <h2 class="editorial-title" id="record-title">A history that <em>travels.</em></h2>
+                    <p class="section-copy">Open a visit to see what the care team added to the shared record.</p>
+                </div>
+                <div class="timeline-preview">
+                    <div class="timeline-header"><div><strong>Shared care timeline</strong><span>Sample patient MC-DEMO-014</span></div><span class="badge badge-blue">Fictional example</span></div>
+                    <div class="timeline-rail">
+                        <details name="care-timeline" open>
+                            <summary><span><strong>Specialist consultation</strong><span class="visit-source">Palestine Medical Complex</span></span><time datetime="2026-05-15">15 May 2026</time></summary>
+                            <p>Reviewed findings and recorded a follow-up plan.</p>
+                        </details>
+                        <details name="care-timeline">
+                            <summary><span><strong>Follow-up consultation</strong><span class="visit-source">An-Najah National University Hospital</span></span><time datetime="2026-04-08">8 Apr 2026</time></summary>
+                            <p>Reviewed the earlier visit and referred for specialist assessment.</p>
+                        </details>
+                        <details name="care-timeline">
+                            <summary><span><strong>Emergency assessment</strong><span class="visit-source">Rafidia Governmental Hospital</span></span><time datetime="2026-03-12">12 Mar 2026</time></summary>
+                            <p>Recorded the initial assessment and arranged follow-up.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="workspace-section" aria-labelledby="showcase-title">
+            <div class="container showcase" data-reveal>
+                <div class="showcase-copy">
+                    <div>
+                        <p class="eyebrow">Doctor workspace</p>
+                        <h2 class="editorial-title" id="showcase-title">The record is <em>within reach.</em></h2>
+                        <p class="section-copy">Try the demo to search for a patient and review visits and alerts. Doctor demo sign-in is required.</p>
+                    </div>
+                    <a class="button button-outline" href="pages/doctor-dashboard.html">Open dashboard demo <span aria-hidden="true">↗</span></a>
+                </div>
+                <figure class="workspace-preview" aria-labelledby="workspace-caption">
+                    <div class="preview-sidebar" aria-hidden="true"><img class="preview-brand-icon" src="assets/images/medicore-icon.svg" alt="" width="452" height="419"><span class="preview-menu">Overview</span><span>Patients</span><span>Alerts</span></div>
+                    <div class="preview-body">
+                        <div id="workspace-caption"><strong>Doctor dashboard</strong><span class="badge badge-blue">Fictional preview</span></div>
+                        <a class="preview-search" href="pages/doctor-dashboard.html#patients"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>Search by name or patient ID</span><span aria-hidden="true">↗</span></a>
+                        <div class="preview-stats"><span><strong>12</strong>Total patients</span><span><strong>6</strong>Referenced facilities</span><span><strong>2</strong>Medical alerts</span></div>
+                        <div class="preview-panels">
+                            <section aria-labelledby="preview-visits">
+                                <h3 id="preview-visits">Recent visits</h3>
+                                <div class="preview-row"><div><strong>Ahmad Khalil</strong><small>MC-DEMO-014 · 15 May 2026</small></div><span class="badge badge-warning">Follow-up</span></div>
+                                <div class="preview-row"><div><strong>Mohammad Hamdan</strong><small>MC-DEMO-022 · 14 May 2026</small></div><span class="badge badge-blue">Referral sent</span></div>
+                                <div class="preview-row"><div><strong>Yara Saleh</strong><small>MC-DEMO-031 · 13 May 2026</small></div><span class="badge badge-blue">Reviewed</span></div>
+                            </section>
+                            <section class="preview-alerts" aria-labelledby="preview-alerts">
+                                <h3 id="preview-alerts">Medical alerts</h3>
+                                <div><span class="badge badge-warning">High priority</span><strong>Allergy flag</strong><small>Ahmad Khalil</small></div>
+                                <div><span class="badge badge-warning">Follow-up</span><strong>Referral review due</strong><small>Mohammad Hamdan</small></div>
+                            </section>
+                        </div>
+                    </div>
+                </figure>
+            </div>
+        </section>
+
+        <section id="walkthrough" class="media-section" aria-labelledby="walkthrough-title">
+            <div class="container media-content" data-reveal>
+                <div class="media-heading">
+                    <p class="eyebrow">Product walkthrough</p>
+                    <h2 class="editorial-title" id="walkthrough-title">See MediCore in Action</h2>
+                    <p class="section-copy">Follow the same fictional record from the doctor’s search to the patient’s own view.</p>
+                </div>
+                <div class="media-layout">
+                    <figure class="media-figure">
+                        <div class="media-poster">
+                            <img src="assets/images/medicore-approved-consultation.png" width="1280" height="720" loading="lazy" decoding="async" alt="A doctor points to a laptop while consulting with an adult patient">
+                            <button class="media-play" type="button" aria-controls="product-tour" aria-haspopup="dialog" hidden>
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5Zm4 5h6m-6 4h6m-6 4h4"/></svg>
+                                <span>Open interactive walkthrough</span>
+                            </button>
+                            <span class="media-placeholder">6-step interactive tour</span>
+                        </div>
+                        <!-- A future recording can be added separately with native controls and a caption track. -->
+                        <figcaption>AI-generated illustration of a doctor reviewing information on a laptop with a patient in a fictional clinic.</figcaption>
+                    </figure>
+                    <figure class="care-photo">
+                        <img src="assets/images/medicore-care-team.jpg" srcset="assets/images/medicore-care-team-small.jpg 480w, assets/images/medicore-care-team.jpg 960w" sizes="(max-width: 750px) calc(100vw - 32px), 33vw" width="960" height="640" loading="lazy" decoding="async" alt="Illustrative scene of two healthcare professionals reviewing information on a tablet in a hospital corridor">
+                        <figcaption>AI-generated illustration of a fictional care team and facility.</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dialog class="product-tour" id="product-tour" aria-labelledby="tour-title">
+                <header class="tour-header">
+                    <div>
+                        <p class="eyebrow">Interactive product tour</p>
+                        <h2 id="tour-title">From doctor to patient</h2>
+                    </div>
+                    <button class="button button-outline tour-close" type="button" autofocus>Close</button>
+                </header>
+                <p class="tour-disclaimer">Fictional demo. This tour does not sign you in or save any records.</p>
+                <div class="tour-progress">
+                    <label for="tour-progress-bar">Tour progress</label>
+                    <bdi data-tour-count>1 / 6</bdi>
+                    <progress id="tour-progress-bar" value="1" max="6"></progress>
+                </div>
+                <section class="tour-step" aria-labelledby="tour-doctor">
+                    <h3 id="tour-doctor" tabindex="-1">Doctor Login</h3>
+                    <p>Choose Doctor on the sign-in page and use the demo account to open the Doctor Dashboard.</p>
+                    <div class="tour-preview">
+                        <div class="tour-preview-bar">MediCore · Doctor Login</div>
+                        <dl class="tour-fields"><div><dt>Demo account</dt><dd>Dr. Rania Khalil</dd></div><div><dt>Role</dt><dd>Doctor</dd></div></dl>
+                        <span class="tour-badge">Simulated sign-in</span>
+                    </div>
+                </section>
+                <section class="tour-step" aria-labelledby="tour-search" hidden>
+                    <h3 id="tour-search" tabindex="-1">Patient Search</h3>
+                    <p>In Patients, search for Ahmad Khalil by name or patient ID. Select the matching profile to open his record.</p>
+                    <div class="tour-preview">
+                        <div class="tour-preview-bar">Doctor Dashboard · Patients</div>
+                        <p class="tour-mock-input"><small>Search patients</small><strong>Ahmad Khalil</strong></p>
+                        <div class="tour-row"><strong>Ahmad Khalil</strong><bdi>MC-DEMO-014</bdi><span class="tour-badge">Matching record</span></div>
+                    </div>
+                </section>
+                <section class="tour-step" aria-labelledby="tour-history" hidden>
+                    <h3 id="tour-history" tabindex="-1">Medical History</h3>
+                    <p>Open Visit History to see how visits from different hospitals appear in one record.</p>
+                    <div class="tour-preview">
+                        <div class="tour-preview-bar">Ahmad Khalil · Visit History</div>
+                        <ol class="tour-visits">
+                            <li><strong>Palestine Medical Complex</strong><span>15 May 2026 · Specialist consultation</span></li>
+                            <li><strong>An-Najah National University Hospital</strong><span>8 Apr 2026 · Follow-up consultation</span></li>
+                            <li><strong>Rafidia Governmental Hospital</strong><span>12 Mar 2026 · Emergency assessment</span></li>
+                        </ol>
+                    </div>
+                </section>
+                <section class="tour-step" aria-labelledby="tour-add" hidden>
+                    <h3 id="tour-add" tabindex="-1">New Medical Visit</h3>
+                    <p>In Ahmad’s profile, choose Add visit, enter the visit details, and save. Here’s the fictional visit used in this tour.</p>
+                    <div class="tour-preview">
+                        <div class="tour-preview-bar">Ahmad Khalil · Add visit</div>
+                        <dl class="tour-fields"><div><dt>Hospital</dt><dd>An-Najah National University Hospital</dd></div><div><dt>Visit date</dt><dd>22 May 2026</dd></div><div><dt>Visit type</dt><dd>Follow-up consultation</dd></div><div><dt>Visit notes</dt><dd>Reviewed symptoms and documented follow-up.</dd></div></dl>
+                        <span class="tour-badge">Example saved visit</span>
+                    </div>
+                </section>
+                <section class="tour-step" aria-labelledby="tour-patient" hidden>
+                    <h3 id="tour-patient" tabindex="-1">Citizen Login</h3>
+                    <p>Switch to Patient on the sign-in page and use Ahmad Khalil’s demo account. His dashboard shows his own record.</p>
+                    <div class="tour-preview">
+                        <div class="tour-preview-bar">Patient Dashboard · Overview</div>
+                        <dl class="tour-fields"><div><dt>Demo account</dt><dd>Ahmad Khalil</dd></div><div><dt>Patient ID</dt><dd><bdi>MC-DEMO-014</bdi></dd></div></dl>
+                        <span class="tour-badge">Read-only record</span>
+                    </div>
+                </section>
+                <section class="tour-step" aria-labelledby="tour-updated" hidden>
+                    <h3 id="tour-updated" tabindex="-1">Updated Medical Record</h3>
+                    <p>In Ahmad’s Visit History, the same follow-up appears at the top. Ahmad can read the saved details from his dashboard.</p>
+                    <div class="tour-preview">
+                        <div class="tour-preview-bar">Ahmad Khalil · Visit History</div>
+                        <ol class="tour-visits">
+                            <li><span class="tour-badge">New visit</span><strong>An-Najah National University Hospital</strong><span>22 May 2026 · Follow-up consultation</span><span>Reviewed symptoms and documented follow-up.</span></li>
+                            <li><strong>Palestine Medical Complex</strong><span>15 May 2026 · Specialist consultation</span></li>
+                        </ol>
+                    </div>
+                </section>
+                <footer class="tour-actions">
+                    <button class="button button-outline" type="button" data-tour-previous disabled>Previous</button>
+                    <button class="button button-primary" type="button" data-tour-next>Next</button>
+                    <button class="button button-primary tour-close" type="button" data-tour-done hidden>Finish tour</button>
+                </footer>
+            </dialog>
+        </section>
+
+        <section id="workflow" class="workflow-section" aria-labelledby="workflow-title">
+            <div class="container" data-reveal>
+                <p class="eyebrow">Clinical workflow</p>
+                <h2 class="editorial-title" id="workflow-title">How MediCore works.</h2>
+                <ol class="workflow-flow" id="workflow-flow">
+                    <li><div class="workflow-step"><span class="workflow-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5m-9.5-12v5M8 10.5h5"/></svg></span><span class="workflow-number">01</span></div><h3>Identify</h3><p>Find the patient by ID. The demo also accepts fictional names.</p></li>
+                    <li><div class="workflow-step"><span class="workflow-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-3 7-9V5l-7-3-7 3v8c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="workflow-number">02</span></div><h3>Verify</h3><p>In the proposed workflow, confirm the clinician’s role and permission to open the record.</p></li>
+                    <li><div class="workflow-step"><span class="workflow-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg></span><span class="workflow-number">03</span></div><h3>Access</h3><p>Review the patient’s care history and see which facility contributed each entry.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="container privacy" data-reveal aria-labelledby="privacy-title">
+            <div>
+                <p class="eyebrow">Security and privacy</p>
+                <h2 class="editorial-title" id="privacy-title">Access with a purpose.</h2>
+                <p class="section-copy">In the proposed network, doctors would need permission to open a record. This demo uses fictional records and simulated sign-in.</p>
+            </div>
+            <figure class="privacy-diagram" aria-labelledby="privacy-caption">
+                <figcaption id="privacy-caption" class="badge badge-blue">Proposed access flow</figcaption>
+                <ol>
+                    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg><span>Authorized doctor</span></li>
+                    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-3 7-9V5l-7-3-7 3v8c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></svg><span>Role-based permission check</span></li>
+                    <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><span>Protected patient record</span></li>
+                </ol>
+            </figure>
+        </section>
+    </main>
+
+    <footer id="prototype" class="site-footer">
+        <div class="container footer-inner">
+            <div><a class="brand brand-logo brand-logo-full" href="#home"><img src="assets/images/medicore-full.svg" alt="MediCore — Shared Health Records" width="1728" height="419"></a><p>MediCore is an academic project demonstrating a proposed unified healthcare record system. No real patient data is used, and hospitals are not currently connected to the platform.</p></div>
+            <nav aria-label="Footer navigation"><a href="#walkthrough">Walkthrough</a><a href="#features">Platform</a><a href="#demo">Record preview</a><a href="#workflow">How it works</a><a href="pages/doctor-dashboard.html">Doctor demo</a></nav>
+        </div>
+    </footer>
+</body>
+</html>

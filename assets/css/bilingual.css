@@ -1,0 +1,28 @@
+.language-switch { min-width: 4.5rem; white-space: nowrap; }
+.site-header .language-switch { margin-inline-start: auto; }
+.demo-user { color: var(--text); font-weight: 700; }
+.record-breadcrumb { color: var(--muted); font-size: .76rem; margin-bottom: .45rem; }
+.record-history-link { padding: 0 1rem 1rem; }
+[dir="rtl"] :is(table, .hospital-node) { text-align: start; }
+[dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid var(--border); }
+[dir="rtl"] .sidebar nav a[aria-current="location"] { box-shadow: inset -2px 0 var(--primary); }
+[dir="rtl"] .alert { border-left: 0; border-right: 3px solid; }
+[dir="rtl"] .alert-priority { border-right-color: var(--error); }
+[dir="rtl"] .alert-followup { border-right-color: var(--primary); }
+[dir="rtl"] .login-status.is-success { border-left: 0; border-right: 3px solid var(--success); }
+[dir="rtl"] .timeline-rail { padding: .65rem 2.25rem .65rem .75rem; }
+[dir="rtl"] .timeline-rail::before { left: auto; right: 1.12rem; }
+[dir="rtl"] .timeline-rail details::before { left: auto; right: -1.42rem; }
+[dir="rtl"] .handoff-segment { margin-left: 0; margin-right: 1.15rem; }
+[dir="rtl"] .privacy-diagram li + li::before { left: auto; right: 1.3rem; }
+[dir="rtl"] .visit-history { margin: 0 .35rem 0 0; padding: 0 .85rem 0 0; }
+[dir="rtl"] .visit-history li::before { left: auto; right: -1.1rem; }
+[dir="rtl"] .workflow-flow::after { transform-origin: right; }
+[dir="rtl"] :is(#identifier,#password,[type="date"],code) { direction: ltr; unicode-bidi: isolate; }
+@media (max-width: 700px) {
+    [dir="rtl"] .workflow-flow { padding-left: 0; padding-right: .85rem; }
+    [dir="rtl"] .workflow-flow::before, [dir="rtl"] .workflow-flow::after { left: auto; right: 0; }
+    [dir="rtl"] .workflow-flow::after { transform-origin: top; }
+}
+.editor-fields .field[aria-invalid="true"] { border-color: var(--error-text); }
+#editor-status:not(:empty), #login-status:not(:empty) { overflow-wrap: anywhere; }

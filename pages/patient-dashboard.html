@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Patient dashboard | MediCore</title>
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/bilingual.css">
+    <script src="../assets/js/arabic.js?v=citizen" defer></script>
+    <script src="../assets/js/language.js?v=copy-review" defer></script>
+    <script src="../assets/js/citizen-data.js" defer></script>
+    <script src="../assets/js/demo-session.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../assets/css/dashboard-ui.css">
+    <link rel="stylesheet" href="../assets/css/patient-dashboard.css">
+    <link rel="stylesheet" href="../assets/css/demo-media.css">
+    <script src="../assets/js/demo-media.js" defer></script>
+    <script src="../assets/js/dashboard-data.js" defer></script>
+    <script src="../assets/js/medical-store.js" defer></script>
+    <script src="../assets/js/dashboard-ui.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/family-history.css">
+    <script src="../assets/js/family-history.js" defer></script>
+    <script src="../assets/js/patient-dashboard.js" defer></script>
+</head>
+<body>
+    <a class="skip" href="#overview">Skip to patient dashboard</a>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <a class="brand brand-logo" href="../index.html"><img src="../assets/images/medicore-dark.svg" alt="MediCore" width="1728" height="419"></a>
+            <p class="sidebar-label">Patient workspace</p>
+            <button class="button button-outline dashboard-menu" id="dashboard-menu" type="button" aria-controls="dashboard-navigation" aria-expanded="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Dashboard menu</span></button>
+            <nav id="dashboard-navigation" aria-label="Patient navigation">
+                <a href="#overview"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Overview</a>
+                <a href="#medical-record"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 12h6m-3-3v6"/></svg> My medical record</a>
+                <a href="#visits"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg> Visit history</a>
+                <a href="#prescriptions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0Zm3-10 7 7"/></svg> Prescriptions</a>
+                <a href="#labs"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 15h8"/></svg> Lab results</a>
+                <a href="#appointments"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg> Appointments</a>
+                <a href="#personal-information"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg> Personal information</a>
+                <a href="#vaccinations" hidden>Vaccination history</a>
+                <a href="#lifelong-timeline" hidden>Lifelong Health Timeline</a>
+                <a href="#medical-reports" hidden>Medical reports</a>
+                <a href="#family-medical-history" hidden>Family Medical History</a>
+                <a href="#tutorial"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></svg> Help</a>
+                <a href="#referrals"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17m-4-4 4 4-4 4m5 4H4m4-4-4 4 4 4"/></svg> Referrals</a>
+            </nav>
+            <div class="sidebar-footer"><strong>One patient. One record.</strong><span>Fictional demo workspace</span></div>
+        </aside>
+        <div class="dashboard-main">
+            <header class="workspace-bar">
+                <div class="workspace-context">
+                    <span class="workspace-label">Workspace <span aria-hidden="true">/</span> Citizen</span>
+                    <span class="demo-user" data-demo-user></span>
+                    <span class="badge badge-blue">Read-only demo</span>
+                </div>
+                <div class="workspace-actions">
+                    <button class="button button-outline language-switch" type="button" data-language-switch lang="ar" hidden>العربية</button>
+                    <button class="button button-outline" type="button" data-demo-logout>Log out</button>
+                    <a class="text-link workspace-login" href="login.html?role=patient">Back to login</a>
+                </div>
+            </header>
+            <main class="workspace patient-workspace" id="overview" tabindex="-1">
+                <div class="workspace-heading">
+                    <p class="eyebrow">Patient overview</p>
+                    <h1 id="patient-welcome">Patient dashboard</h1>
+                    <p class="muted">Independent university demo. Your fictional record spans Palestinian hospitals. MediCore is not affiliated with any hospital shown. Sign-in is simulated.</p>
+                    <p class="muted">Demo sign-in and records are local to this browser. Real authorization and device sync require a backend.</p>
+                </div>
+                <noscript><p class="empty-state">Enable JavaScript to view the fictional record.</p></noscript>
+                <section class="card patient-history" id="guardian-access" aria-labelledby="guardian-title" hidden>
+                    <h2 id="guardian-title">Guardian access</h2>
+                    <p class="muted">Preview verified guardian access to linked sample child records.</p>
+                    <button class="button button-outline" id="guardian-verify" type="button">Verify sample guardian relationship</button>
+                    <div class="search-controls" id="guardian-choices" hidden>
+                        <div class="filter-field"><label for="guardian-record">Choose a health record</label><select class="field" id="guardian-record"></select></div>
+                    </div>
+                    <p class="muted" id="guardian-status" role="status"></p>
+                </section>
+                <section class="summary-grid patient-summary" aria-label="Patient summary">
+                    <a class="card summary" href="#medical-record"><p>Unified Health ID</p><strong id="patient-id" class="patient-id" dir="ltr">—</strong></a>
+                    <a class="card summary" href="#visits"><p>Last visit</p><strong id="last-visit">—</strong></a>
+                    <a class="card summary" href="#appointments"><p>Next appointment</p><strong id="next-appointment">—</strong></a>
+                </section>
+                <nav class="patient-quick-actions" aria-label="Quick actions">
+                    <a class="button button-primary" href="#appointments">View appointments</a>
+                    <a class="button button-outline" href="#prescriptions">View prescriptions</a>
+                </nav>
+                <div class="patient-overview-grid">
+                    <section class="card" aria-labelledby="updates-title">
+                        <div class="card-heading"><h2 id="updates-title">Recent medical updates</h2></div>
+                        <ul class="activity-list" id="patient-updates"></ul>
+                    </section>
+                    <section class="card" aria-labelledby="notifications-title">
+                        <div class="card-heading"><h2 id="notifications-title">Important notifications</h2></div>
+                        <ul class="alert-list" id="patient-notifications"></ul>
+                    </section>
+                </div>
+                <section class="card workspace-section" id="medical-record" aria-labelledby="medical-record-title">
+                    <div class="card-heading"><p class="record-breadcrumb"><span>Patient dashboard</span> <span aria-hidden="true">/</span> <span>My medical record</span></p><h2 id="medical-record-title">My medical record</h2></div>
+                    <dl class="patient-facts profile-facts" id="patient-facts"></dl>
+                    <div class="record-history-link"><a class="button button-outline" href="#visits">View visit history</a></div>
+                </section>
+                <section class="card workspace-section" id="personal-information" aria-labelledby="personal-title">
+                    <div class="card-heading"><h2 id="personal-title">Personal information</h2></div>
+                    <dl class="patient-facts profile-facts" id="personal-facts"></dl>
+                </section>
+                <section class="card workspace-section" id="visits" aria-labelledby="visits-title">
+                    <div class="card-heading"><h2 id="visits-title">Visit history</h2></div>
+                    <div class="patient-history">
+                        <form id="history-filter" class="search-controls" role="search">
+                            <div class="search-field"><label for="history-query">Search visits</label><input class="field" id="history-query" type="search" placeholder="Facility, doctor, diagnosis, or date"></div>
+                            <div class="filter-field"><label for="history-facility">Facility</label><select class="field" id="history-facility"><option value="">All facilities</option></select></div>
+                            <button class="button button-outline" type="reset">Clear</button>
+                        </form>
+                        <p id="visit-results" class="muted" role="status"></p>
+                        <ol class="visit-history" id="patient-visits"></ol>
+                    </div>
+                </section>
+                <section class="card workspace-section" id="vaccinations" aria-labelledby="vaccinations-title" hidden>
+                    <div class="card-heading"><h2 id="vaccinations-title">Vaccination history</h2></div>
+                    <ul class="activity-list" id="personal-vaccinations"></ul>
+                </section>
+                <section class="card workspace-section" id="lifelong-timeline" aria-labelledby="lifelong-title" hidden>
+                    <div class="card-heading"><h2 id="lifelong-title">Lifelong Health Timeline</h2></div>
+                    <ol class="activity-list" id="personal-timeline"></ol>
+                </section>
+                <section class="card workspace-section family-history" id="family-medical-history" hidden></section>
+                <section class="card workspace-section" id="medical-reports" aria-labelledby="reports-title" hidden>
+                    <div class="card-heading"><h2 id="reports-title">Medical reports</h2></div>
+                    <ul class="activity-list" id="personal-reports"></ul>
+                </section>
+                <section class="card workspace-section" id="prescriptions" aria-labelledby="prescriptions-title">
+                    <div class="card-heading"><h2 id="prescriptions-title">Prescriptions</h2></div>
+                    <div class="table-scroll" role="region" aria-label="Prescriptions table" tabindex="0">
+                        <table><thead><tr><th scope="col">Medication</th><th scope="col">Dosage</th><th scope="col">Frequency</th><th scope="col">Prescribed by</th><th scope="col">Facility</th><th scope="col">Date</th><th scope="col">Status</th></tr></thead><tbody id="patient-prescriptions"></tbody></table>
+                    </div>
+                </section>
+                <section class="card workspace-section" id="labs" aria-labelledby="labs-title">
+                    <div class="card-heading"><h2 id="labs-title">Lab results</h2></div>
+                    <div class="table-scroll" role="region" aria-label="Lab results table" tabindex="0">
+                        <table><thead><tr><th scope="col">Test</th><th scope="col">Facility</th><th scope="col">Doctor</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Report</th></tr></thead><tbody id="patient-labs"></tbody></table>
+                    </div>
+                </section>
+                <section class="card workspace-section" id="appointments" aria-labelledby="appointments-title">
+                    <div class="card-heading"><h2 id="appointments-title">Appointments</h2><p class="muted">Palestine local time (Asia/Hebron)</p></div>
+                    <h3 class="patient-table-heading">Upcoming</h3><div class="table-scroll" role="region" aria-label="Upcoming appointments table" tabindex="0">
+                        <table><thead><tr><th scope="col">Visit</th><th scope="col">Facility</th><th scope="col">Department</th><th scope="col">Doctor</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Status</th></tr></thead><tbody id="patient-upcoming"></tbody></table>
+                    </div>
+                    <h3 class="patient-table-heading">Previous</h3><div class="table-scroll" role="region" aria-label="Previous appointments table" tabindex="0">
+                        <table><thead><tr><th scope="col">Visit</th><th scope="col">Facility</th><th scope="col">Department</th><th scope="col">Doctor</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Status</th></tr></thead><tbody id="patient-previous"></tbody></table>
+                    </div>
+                </section>
+                <section class="card workspace-section" id="referrals" aria-labelledby="referrals-title">
+                    <div class="card-heading"><h2 id="referrals-title">Referrals</h2></div>
+                    <div class="table-scroll" role="region" aria-label="Referrals table" tabindex="0">
+                        <table><thead><tr><th scope="col">Patient</th><th scope="col">Patient ID</th><th scope="col">Referring facility</th><th scope="col">Receiving facility</th><th scope="col">Referring doctor</th><th scope="col">Date</th><th scope="col">Reason</th><th scope="col">Status</th></tr></thead><tbody id="patient-referrals"></tbody></table>
+                    </div>
+                </section>
+                <section class="card workspace-section patient-tutorial" id="tutorial" aria-labelledby="tutorial-title">
+                    <div class="card-heading"><h2 id="tutorial-title">How to Use MediCore</h2><p class="muted">Video tutorial pending. Use the written steps to find records, results, and appointments.</p></div>
+                    <div class="tutorial-body" data-demo-media>
+                        <button class="button button-outline media-play" type="button" aria-controls="tutorial-notes" hidden>
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7Z"/></svg> Open tutorial steps
+                        </button>
+                        <video controls playsinline preload="none" aria-label="How to Use MediCore tutorial" hidden></video>
+                        <details id="tutorial-notes">
+                            <summary>Read the tutorial</summary>
+                            <ol>
+                                <li>Open <a href="#medical-record">My medical record</a> to review allergies and current medications.</li>
+                                <li>Search <a href="#visits">Visit history</a> by facility, date, or clinician. Select a visit to expand it.</li>
+                                <li>Use <a href="#labs">Lab results</a> to open a fictional report.</li>
+                                <li>Check <a href="#appointments">Appointments</a> for your next visit and <a href="#prescriptions">Prescriptions</a> for medication details.</li>
+                            </ol>
+                        </details>
+                        <p class="media-error muted" role="status" hidden>Video playback is unavailable. The written tutorial is available above.</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <dialog class="patient-profile card" id="lab-report" aria-labelledby="report-title">
+        <div class="profile-heading"><div><p class="eyebrow">Fictional lab report</p><h2 id="report-title"></h2></div><form method="dialog"><button class="button button-outline" autofocus>Close report</button></form></div>
+        <div class="profile-content"><p id="report-meta"></p><p id="report-text"></p></div>
+    </dialog>
+</body>
+</html>

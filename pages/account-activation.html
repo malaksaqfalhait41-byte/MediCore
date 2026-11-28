@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account Activation | MediCore</title>
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/bilingual.css">
+    <link rel="stylesheet" href="../assets/css/login.css">
+    <script src="../assets/js/arabic.js?v=citizen" defer></script>
+    <script src="../assets/js/language.js?v=copy-review" defer></script>
+    <script src="../assets/js/dashboard-data.js?v=citizen" defer></script>
+    <script src="../assets/js/citizen-data.js" defer></script>
+    <script src="../assets/js/account-activation.js" defer></script>
+</head>
+<body class="login-page">
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand brand-logo" href="../index.html"><img src="../assets/images/medicore-dark.svg" alt="MediCore" width="1728" height="419"></a>
+            <button class="button button-outline language-switch" type="button" data-language-switch hidden>العربية</button>
+            <a class="button button-outline" href="login.html?role=patient">Citizen Login</a>
+        </div>
+    </header>
+    <main class="login-layout">
+        <section class="login-panel" aria-labelledby="activation-title">
+            <div class="card login-content">
+                <p class="eyebrow">Citizen Portal · Sample data</p>
+                <h1 id="activation-title">Account Activation</h1>
+                <p class="muted">In the proposed system, each citizen’s health record is established at birth. Activation gives access to an existing record.</p>
+                <p class="muted">Verification is simulated. Select a supplied identity and use a password made up for this preview.</p>
+                <noscript><p>Enable JavaScript to preview account activation.</p></noscript>
+                <form id="login-form" class="activation-form" novalidate>
+                    <label for="activation-account">Sample citizen</label>
+                    <select class="field" id="activation-account" required></select>
+                    <label for="activation-id">Sample National ID</label>
+                    <input class="field" id="activation-id" dir="ltr" readonly>
+                    <label for="activation-birth">Date of birth</label>
+                    <input class="field" id="activation-birth" dir="ltr" readonly>
+                    <button class="button button-outline" id="verify-identity" type="button">Verify sample identity</button>
+                    <div id="activation-phone-step" hidden>
+                        <label for="activation-phone">Sample phone number</label>
+                        <input class="field" id="activation-phone" dir="ltr" readonly>
+                        <label for="activation-code">Verification code</label>
+                        <input class="field" id="activation-code" dir="ltr" inputmode="numeric" maxlength="6" aria-describedby="activation-code-help">
+                        <p id="activation-code-help" class="muted"><span>Use this sample code:</span> <bdi>246810</bdi></p>
+                        <button class="button button-outline" id="verify-phone" type="button">Verify sample phone</button>
+                    </div>
+                    <div id="activation-password-step" hidden>
+                        <label for="activation-password">Create sample password</label>
+                        <input class="field" id="activation-password" dir="ltr" type="password" autocomplete="new-password" minlength="8" maxlength="72">
+                        <label for="activation-confirm">Confirm password</label>
+                        <input class="field" id="activation-confirm" dir="ltr" type="password" autocomplete="new-password" maxlength="72">
+                        <button class="button button-primary" type="submit">Activate access</button>
+                    </div>
+                    <p id="activation-status" class="login-status" role="status"></p>
+                    <a id="activation-login" class="button button-primary" href="login.html?role=patient" hidden>Continue to Citizen Login</a>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

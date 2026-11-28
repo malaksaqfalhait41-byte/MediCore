@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Try the MediCore sign-in flow with fictional demo accounts.">
+    <title>Login | MediCore</title>
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/bilingual.css">
+    <script src="../assets/js/arabic.js?v=citizen" defer></script>
+    <script src="../assets/js/language.js?v=copy-review" defer></script>
+    <script src="../assets/js/citizen-data.js" defer></script>
+    <script src="../assets/js/demo-session.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/login.css">
+    <script src="../assets/js/dashboard-data.js" defer></script>
+    <script src="../assets/js/login.js" defer></script>
+</head>
+<body class="login-page">
+    <a class="skip" href="#login-title">Skip to login</a>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand brand-logo" href="../index.html"><img src="../assets/images/medicore-dark.svg" alt="MediCore" width="1728" height="419"></a>
+            <button class="button button-outline language-switch" type="button" data-language-switch lang="ar" hidden>العربية</button>
+            <a class="button button-outline" href="../index.html">← Back to home</a>
+        </div>
+    </header>
+    <main class="login-layout">
+        <section class="login-panel" aria-labelledby="login-title">
+            <div class="card login-content">
+                <h1 id="login-title" tabindex="-1">Log in</h1>
+                <p class="login-intro muted">Palestine Healthcare Network · Independent university demo. Sign-in uses fictional accounts. MediCore is not affiliated with the hospitals shown.</p>
+                <aside class="demo-panel" aria-labelledby="demo-title">
+                    <h2 id="demo-title">Demo mode</h2>
+                    <p>Use a fictional account below. All use the password <code>DemoCare2026!</code>.</p>
+                    <button class="demo-fill" type="button" disabled>Fill selected demo account</button>
+                </aside>
+                <noscript><p>Enable JavaScript to try the sign-in demo.</p></noscript>
+                <form id="login-form" novalidate>
+                    <label for="role">Role</label>
+                    <select class="field" id="role">
+                        <option value="doctor">Doctor Login</option>
+                        <option value="patient">Patient Login</option>
+                    </select>
+
+                    <label for="identifier">Email or username</label>
+                    <input class="field" id="identifier" dir="ltr" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="identifier-error">
+                    <p id="identifier-error" class="field-error" hidden></p>
+
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input class="field" id="password" dir="ltr" type="password" autocomplete="off" required aria-describedby="password-error">
+                        <button class="button button-outline" id="password-toggle" type="button" aria-controls="password" disabled>Show</button>
+                    </div>
+                    <p id="password-error" class="field-error" hidden></p>
+
+                    <div class="login-options">
+                        <label class="remember"><input id="remember" type="checkbox" aria-describedby="remember-help"> Remember me</label>
+                        <a class="text-link" id="forgot" href="#demo-title">Forgot password?</a>
+                    </div>
+                    <p id="remember-help" class="remember-help">Remembers your selected role on this device.</p>
+                    <button class="button button-primary login-submit" type="submit" disabled>Login</button>
+                    <p id="login-status" class="login-status" role="status"></p>
+                    <a id="doctor-workspace" class="button button-outline" href="doctor-dashboard.html" hidden>Open doctor workspace →</a>
+                </form>
+                <details class="demo-accounts">
+                    <summary>View fictional test accounts</summary>
+                    <ul>
+                        <li>Doctor <code>doctor@medicore.example</code> or <code>doctor</code></li>
+                        <li><span>Patient · Ahmad Khalil</span> <code>patient@medicore.example</code> or <code>patient</code></li>
+                        <li><span>Patient · Mohammad Hamdan</span> <code>patient.mohammad@medicore.example</code> or <code>patient.mohammad</code></li>
+                    </ul>
+                </details>
+                <div id="citizen-activation-link" hidden><a class="button button-outline" href="account-activation.html">Account Activation</a></div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

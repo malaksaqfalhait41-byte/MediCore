@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Doctor workspace | MediCore</title>
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/bilingual.css">
+    <script src="../assets/js/arabic.js?v=citizen" defer></script>
+    <script src="../assets/js/language.js?v=copy-review" defer></script>
+    <script src="../assets/js/citizen-data.js" defer></script>
+    <script src="../assets/js/demo-session.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../assets/css/dashboard-ui.css">
+    <script src="../assets/js/dashboard-data.js" defer></script>
+    <script src="../assets/js/medical-store.js" defer></script>
+    <script src="../assets/js/dashboard-ui.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/family-history.css">
+    <script src="../assets/js/family-history.js" defer></script>
+    <script src="../assets/js/dashboard.js" defer></script>
+</head>
+<body>
+    <a class="skip" href="#workspace">Skip to workspace</a>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <a class="brand brand-logo" href="../index.html"><img src="../assets/images/medicore-dark.svg" alt="MediCore" width="1728" height="419"></a>
+            <p class="sidebar-label">Clinical workspace</p>
+            <button class="button button-outline dashboard-menu" id="dashboard-menu" type="button" aria-controls="dashboard-navigation" aria-expanded="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Dashboard menu</span></button>
+            <nav id="dashboard-navigation" aria-label="Workspace navigation">
+                <a href="#workspace"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Overview</a>
+                <a href="#patients"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2m1-16a4 4 0 0 1 0 7"/></svg> Patients</a>
+                <a href="#appointments"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3"/></svg> Appointments</a>
+                <a href="#prescriptions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0Zm3-10 7 7"/></svg> Prescriptions</a>
+                <a href="#labs"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 15h8"/></svg> Lab results</a>
+                <a href="#referrals"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17m-4-4 4 4-4 4m5 4H4m4-4-4 4 4 4"/></svg> Referrals</a>
+                <a href="#alerts"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg> Alerts</a>
+                <a href="#activity"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h5l3-7 3 14 3-7h4"/></svg> Activity</a>
+            </nav>
+            <div class="sidebar-footer">
+                <strong>Rafidia Governmental Hospital</strong>
+                <span>Nablus · Fictional workspace</span>
+            </div>
+        </aside>
+        <div class="dashboard-main">
+            <header class="workspace-bar">
+                <div class="workspace-context">
+                    <span class="workspace-label">Workspace <span aria-hidden="true">/</span> Doctor</span>
+                    <span class="demo-user" data-demo-user></span>
+                    <span class="badge badge-blue">Demo mode</span>
+                </div>
+                <div class="workspace-actions">
+                    <a class="button button-primary" href="#patients">Find a patient</a>
+                    <button class="button button-outline language-switch" type="button" data-language-switch lang="ar" hidden>العربية</button>
+                    <button class="button button-outline" type="button" data-demo-logout>Log out</button>
+                    <a class="text-link workspace-login" href="login.html">Back to login</a>
+                </div>
+            </header>
+            <main class="workspace" id="workspace" tabindex="-1">
+                <div class="workspace-heading">
+                    <div><p class="eyebrow">Clinical overview</p><h1>Doctor dashboard</h1><p class="muted">Find fictional patient records and review pending follow-ups. Independent university demo. Hospital names are geographic references only. MediCore is not affiliated with any hospital shown.</p></div>
+                </div>
+
+                <section class="summary-grid" aria-label="Workspace summary">
+                    <a class="card summary" href="#patients"><p>Total patients</p><strong id="total-patients">—</strong></a>
+                    <a class="card summary" href="#recent-visits"><p>Recent visits</p><strong id="total-visits">—</strong></a>
+                    <a class="card summary" href="#appointments"><p>Upcoming appointments</p><strong id="total-appointments">—</strong></a>
+                    <a class="card summary" href="#alerts"><p>Medical alerts</p><strong id="total-alerts">—</strong></a>
+                </section>
+
+                <section id="patients" class="card patient-search" aria-labelledby="search-title">
+                    <div class="card-heading">
+                        <h2 id="search-title">Patients</h2><p class="muted" id="patient-search-help">Search by name or demo ID, or narrow the list by status.</p>
+                        <form id="patient-search" role="search">
+                            <div class="search-controls">
+                                <div class="search-field">
+                                    <label for="patient-query">Name or patient ID</label>
+                                    <input class="field" id="patient-query" type="search" placeholder="e.g. MC-DEMO-014" aria-describedby="patient-search-help" autocomplete="off">
+                                </div>
+                                <div class="filter-field">
+                                    <label for="patient-status">Status</label>
+                                    <select class="field" id="patient-status"><option value="">All statuses</option><option>Follow-up</option><option>Referral sent</option><option>Reviewed</option></select>
+                                </div>
+                                <button class="button button-primary" type="submit">Search</button>
+                                <button class="button button-outline" id="clear-search" type="reset">Clear</button>
+                            </div>
+                        </form>
+                        <p id="search-status" class="muted" role="status"></p>
+                    </div>
+                    <div class="table-scroll" role="region" aria-label="Patient directory table" tabindex="0">
+                        <table>
+                            <thead><tr><th scope="col">Patient</th><th scope="col">Patient ID</th><th scope="col">Age</th><th scope="col">Facility</th><th scope="col">Last visit</th><th scope="col">Status</th><th scope="col">Record</th></tr></thead>
+                            <tbody id="patient-rows"></tbody>
+                        </table>
+                    </div>
+                    <p class="empty-state muted" id="no-patients" hidden>No fictional records match your search.</p>
+                    <noscript><p class="empty-state">Enable JavaScript to use the fictional patient directory and schedules.</p></noscript>
+                </section>
+
+                <div class="workspace-grid">
+                    <section id="recent-visits" class="card" aria-labelledby="recent-title">
+                        <div class="card-heading"><h2 id="recent-title">Recent visits</h2></div>
+                        <ul class="activity-list" id="recent-visit-list"></ul>
+                    </section>
+                    <div class="workspace-side">
+                        <section class="card" id="alerts" aria-labelledby="alerts-title">
+                            <div class="card-heading"><h2 id="alerts-title">Medical alerts</h2></div>
+                            <ul class="alert-list">
+                                <li class="alert alert-priority"><span class="badge badge-error">High priority</span><h3>Allergy flag</h3><p>Ahmad Khalil · MC-DEMO-014</p><a class="text-link alert-profile-link" href="#patients" data-alert-patient="MC-DEMO-014">Open Ahmad’s profile</a></li>
+                                <li class="alert alert-followup"><span class="badge badge-blue">Routine</span><h3>Referral review due</h3><p>Mohammad Hamdan · MC-DEMO-022</p><a class="text-link alert-profile-link" href="#patients" data-alert-patient="MC-DEMO-022">Open Mohammad’s profile</a></li>
+                            </ul>
+                        </section>
+                        <section class="card" id="activity" aria-labelledby="activity-title">
+                            <div class="card-heading"><h2 id="activity-title">Recent activity</h2></div>
+                            <ul class="activity-list" id="recent-activity">
+                                <li><strong>Specialist consultation added</strong><span>MC-DEMO-014 · 15 May 2026</span></li>
+                                <li><strong>Referral sent to Arab Istishari Hospital</strong><span>MC-DEMO-022 · 14 May 2026</span></li>
+                                <li><strong>Visit summary reviewed</strong><span>MC-DEMO-031 · 13 May 2026</span></li>
+                            </ul>
+                        </section>
+                    </div>
+                </div>
+
+                <section class="card workspace-section" id="appointments" aria-labelledby="appointments-title">
+                    <div class="card-heading section-heading-row">
+                        <div><h2 id="appointments-title">Upcoming appointments</h2><p class="muted">Fictional schedule · Palestine local time (Asia/Hebron)</p></div>
+                        <div class="filter-field"><label for="appointment-status">Appointment status</label><select id="appointment-status" class="field"><option value="">All statuses</option><option>Confirmed</option><option>Pending</option></select></div>
+                    </div>
+                    <div class="table-scroll" role="region" aria-label="Appointments table" tabindex="0">
+                        <table><thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Patient</th><th scope="col">Visit</th><th scope="col">Hospital</th><th scope="col">Department</th><th scope="col">Doctor</th><th scope="col">Status</th></tr></thead><tbody id="appointment-rows"></tbody></table>
+                    </div>
+                    <p id="appointment-results" class="table-feedback muted" role="status"></p>
+                </section>
+
+                <section class="card workspace-section" id="prescriptions" aria-labelledby="prescriptions-title">
+                    <div class="card-heading"><h2 id="prescriptions-title">Prescriptions</h2><p class="muted">Open a patient record to review details or add an entry.</p></div>
+                    <div class="table-scroll" role="region" aria-labelledby="prescriptions-title">
+                        <table><thead><tr><th scope="col">Patient</th><th scope="col">Medication</th><th scope="col">Prescribed by</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Record</th></tr></thead><tbody id="doctor-prescriptions"></tbody></table>
+                    </div>
+                </section>
+                <section class="card workspace-section" id="labs" aria-labelledby="labs-title">
+                    <div class="card-heading"><h2 id="labs-title">Lab results</h2><p class="muted">Open a patient record to review details or add an entry.</p></div>
+                    <div class="table-scroll" role="region" aria-labelledby="labs-title">
+                        <table><thead><tr><th scope="col">Patient</th><th scope="col">Test</th><th scope="col">Facility</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Record</th></tr></thead><tbody id="doctor-labs"></tbody></table>
+                    </div>
+                </section>
+                <section class="card workspace-section" id="referrals" aria-labelledby="referrals-title">
+                    <div class="card-heading"><h2 id="referrals-title">Referrals</h2><p class="muted">Fictional referral scenarios</p></div>
+                    <div class="table-scroll" role="region" aria-label="Referrals table" tabindex="0">
+                        <table><thead><tr><th scope="col">Patient</th><th scope="col">Patient ID</th><th scope="col">Referring facility</th><th scope="col">Receiving facility</th><th scope="col">Referring doctor</th><th scope="col">Referral date</th><th scope="col">Reason</th><th scope="col">Status</th></tr></thead><tbody id="referral-rows"></tbody></table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <dialog class="patient-profile card" id="patient-profile" aria-labelledby="profile-title">
+        <div class="profile-heading">
+            <div><p class="record-breadcrumb"><span>Doctor dashboard</span> <span aria-hidden="true">/</span> <span>Patients</span> <span aria-hidden="true">/</span> <span>Profile</span></p><p class="eyebrow">Fictional patient profile</p><h2 id="profile-title"></h2><p class="muted patient-id" dir="ltr" id="profile-id"></p></div>
+            <form method="dialog"><button class="button button-outline" autofocus>Close profile</button></form>
+        </div>
+        <div class="profile-content">
+            <section aria-labelledby="profile-info-title"><h3 id="profile-info-title">Patient information</h3><dl class="profile-facts" id="profile-facts"></dl></section>
+            <section class="family-history" id="doctor-family-history" hidden></section>
+            <div class="profile-grid">
+                <section aria-labelledby="history-summary-title"><h3 id="history-summary-title">Medical history</h3><p id="history-summary"></p></section>
+                <section aria-labelledby="allergies-title"><h3 id="allergies-title">Allergies</h3><ul id="profile-allergies"></ul></section>
+                <section aria-labelledby="medications-title"><h3 id="medications-title">Current medications</h3><ul id="profile-medications"></ul></section>
+                <section aria-labelledby="notes-title"><h3 id="notes-title">Medical notes</h3><ul id="profile-notes"></ul></section>
+            </div>
+            <div class="profile-grid">
+                <section><h3 id="profile-labs-heading">Lab results</h3><ul id="profile-labs"></ul></section>
+                <section><h3>Diagnoses added in this demo</h3><ul id="profile-diagnoses"></ul></section>
+                <section><h3 id="profile-prescriptions-heading">Prescriptions</h3><ul id="profile-prescriptions"></ul></section>
+                <section><h3>Vaccination history</h3><ul id="profile-vaccinations"></ul></section>
+                <section><h3>Medical reports</h3><ul id="profile-reports"></ul></section>
+                <section><h3>Appointments</h3><ul id="profile-appointments"></ul></section>
+                <section><h3>Referrals</h3><ul id="profile-referrals"></ul></section>
+            </div>
+            <details class="demo-editor">
+                <summary>Add to demo record</summary>
+                <form id="record-edit" novalidate>
+                    <p>Use fictional information only. Updates are shared in this browser for the demo.</p>
+                    <p>Demo sign-in and records are local to this browser. Real authorization and device sync require a backend.</p>
+                    <label for="edit-type">Update type</label>
+                    <select class="field" id="edit-type"><option value="note">Medical note</option><option value="diagnosis">Diagnosis</option><option value="prescription">Prescription</option><option value="visit">New visit</option><option value="referral">Referral</option><option value="lab">Lab result</option><option value="appointment">Follow-up appointment</option><option value="allergy">Allergy</option><option value="chronic">Chronic condition</option><option value="vaccination">Vaccination</option><option value="report">Medical report</option></select>
+                    <div class="editor-fields" id="editor-fields"></div>
+                    <button class="button button-primary" type="submit">Save demo update</button>
+                    <p id="editor-status" role="status"></p>
+                </form>
+            </details>
+            <section aria-labelledby="visit-history-title"><h3 id="visit-history-title">Previous visits</h3><ol class="visit-history" id="visit-history"></ol></section>
+        </div>
+    </dialog>
+</body>
+</html>

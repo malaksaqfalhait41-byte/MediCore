@@ -1,0 +1,71 @@
+.dashboard-menu, .table-cell-label { display: none; }
+.dashboard .sidebar nav[hidden] { display: none; }
+.dashboard table { min-width: 0; text-align: start; }
+.dashboard th, .dashboard td { padding-inline: clamp(.6rem, 1.2vw, .9rem); }
+.dashboard td:first-child { white-space: normal; }
+.dashboard td { overflow-wrap: break-word; }
+.patient-id { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dashboard .profile-button { background: var(--blue-soft); border-color: var(--primary); }
+.dashboard .profile-button:hover { background: var(--primary); color: var(--navy); }
+.patient-workspace td, .patient-workspace .patient-facts, .patient-workspace .visit-details { font-size: .95rem; }
+.dashboard .patient-summary .patient-id { font-size: clamp(.88rem, 1.6vw, 1.25rem); }
+
+.workspace-context { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; }
+.workspace-context .workspace-label { flex-basis: 100%; color: var(--muted); }
+.workspace-actions { justify-content: flex-end; gap: .35rem .6rem; }
+.workspace-login { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .35rem; }
+.workspace-bar { flex-wrap: wrap; gap: .75rem 1rem; }
+.dashboard .profile-button { white-space: normal; }
+.dashboard .patient-identity { align-items: start; }
+.dashboard .table-cell-value { min-width: 0; }
+.dashboard td time { white-space: normal; }
+.dashboard td small { margin-block-start: .2rem; }
+
+@media (min-width: 1181px) {
+    #patients td:nth-child(4), #appointments td:nth-child(5) { inline-size: 24%; }
+    #referrals td:is(:nth-child(3), :nth-child(4)) { inline-size: 20%; }
+}
+
+@media (max-width: 1180px) {
+    .dashboard .table-scroll { position: relative; overflow: visible; }
+    .dashboard table, .dashboard tbody { display: block; }
+    .dashboard thead { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .dashboard tbody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .65rem; padding: .75rem; }
+    .dashboard tbody tr { display: grid; align-content: start; padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .55rem; background: var(--navy-secondary); }
+    .dashboard tbody td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: baseline; gap: .5rem; border: 0; padding: .35rem 0; }
+    .dashboard tbody td:has(button), .dashboard tbody td[colspan] { display: block; }
+    .dashboard tbody td:not(:has(button)) .table-cell-label { display: block; color: var(--muted); font-size: .82rem; }
+    .dashboard tbody td .badge { white-space: normal; }
+}
+
+@media (max-width: 1024px) {
+    .dashboard { grid-template-columns: minmax(0, 1fr); }
+    .dashboard .sidebar { position: static; height: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: .75rem 1rem; border: 0; border-bottom: 1px solid var(--border); }
+    .sidebar .brand { justify-self: start; margin: 0; }
+    .sidebar-label, .sidebar-footer { display: none; }
+    .dashboard-menu:not([hidden]) { display: inline-flex; min-height: 44px; gap: .5rem; }
+    .dashboard .sidebar nav { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
+    .dashboard .sidebar nav[hidden] { display: none; }
+}
+
+
+@media (max-width: 540px) {
+    .workspace-bar { align-items: start; }
+    .workspace-actions { inline-size: 100%; justify-content: flex-start; }
+    .dashboard td:has(.profile-button) .profile-button { inline-size: 100%; }
+}
+
+.clinical-filters { flex-wrap: wrap; margin-block: .65rem; }
+.clinical-filters .search-field { flex: 1 1 13rem; }
+.clinical-filters .filter-field { min-width: 0; }
+.clinical-filters .field { max-width: 100%; }
+#record-body:not([hidden]) { display: grid; gap: 1rem; }
+#record-body .visit-details dd, .patient-workspace .visit-details dd { overflow-wrap: anywhere; }
+
+.appointment-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.appointment-summary .summary { background: var(--navy-secondary); }
+.appointment-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .35rem; }
+.appointment-actions .button { min-height: 44px; white-space: normal; }
+.appointment-menu summary { cursor: pointer; color: var(--primary); padding-block: .5rem; }
+#appointment-edit label:not([hidden]) { display: grid; gap: .3rem; }
+#appointment-feedback:not(:empty), #appointment-action-feedback:not(:empty) { margin-block-start: .6rem; }

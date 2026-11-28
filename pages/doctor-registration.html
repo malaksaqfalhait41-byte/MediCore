@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Doctor registration demo | MediCore</title>
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/bilingual.css">
+    <link rel="stylesheet" href="../assets/css/login.css">
+    <link rel="stylesheet" href="../assets/css/hospital-network.css">
+    <script src="../assets/js/arabic.js?v=citizen" defer></script>
+    <script src="../assets/js/language.js?v=copy-review" defer></script>
+    <script src="../assets/js/hospital-data.js" defer></script>
+    <script src="../assets/js/doctor-registration.js" defer></script>
+</head>
+<body class="login-page">
+    <a class="skip" href="#registration-title">Skip to registration</a>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand brand-logo" href="../index.html"><img src="../assets/images/medicore-dark.svg" alt="MediCore" width="1728" height="419"></a>
+            <button class="button button-outline language-switch" type="button" data-language-switch hidden>العربية</button>
+            <a class="button button-outline" href="../index.html">← Back to home</a>
+        </div>
+    </header>
+    <main class="login-layout">
+        <section class="login-panel" aria-labelledby="registration-title">
+            <div class="card login-content">
+                <p class="eyebrow">Proposed academic demonstration</p>
+                <h1 id="registration-title" tabindex="-1">Doctor registration demo</h1>
+                <p class="muted">Use fictional details to preview registration. This form creates no account and saves no information.</p>
+                <noscript><p>Enable JavaScript to choose a hospital.</p></noscript>
+                <form id="doctor-registration" novalidate>
+                    <label for="demo-name">Fictional name</label>
+                    <input class="field" id="demo-name" dir="auto" required maxlength="100" autocomplete="off">
+                    <label for="demo-email">Fictional email</label>
+                    <input class="field" id="demo-email" dir="ltr" type="email" required maxlength="254" autocomplete="off" placeholder="doctor@example.test">
+                    <label for="registration-governorate">Governorate</label>
+                    <select class="field" id="registration-governorate" required disabled></select>
+                    <label for="registration-hospital">Hospital</label>
+                    <select class="field" id="registration-hospital" required disabled></select>
+                    <button class="button button-primary" type="submit" disabled>Review registration</button>
+                    <p id="registration-status" class="muted" role="status">Loading hospitals…</p>
+                    <p id="registration-preview" hidden></p>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
