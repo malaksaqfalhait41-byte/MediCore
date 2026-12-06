@@ -68,15 +68,6 @@
                     <p class="muted">Demo sign-in and records are local to this browser. Real authorization and device sync require a backend.</p>
                 </div>
                 <noscript><p class="empty-state">Enable JavaScript to view the fictional record.</p></noscript>
-                <section class="card patient-history" id="guardian-access" aria-labelledby="guardian-title" hidden>
-                    <h2 id="guardian-title">Guardian access</h2>
-                    <p class="muted">Preview verified guardian access to linked sample child records.</p>
-                    <button class="button button-outline" id="guardian-verify" type="button">Verify sample guardian relationship</button>
-                    <div class="search-controls" id="guardian-choices" hidden>
-                        <div class="filter-field"><label for="guardian-record">Choose a health record</label><select class="field" id="guardian-record"></select></div>
-                    </div>
-                    <p class="muted" id="guardian-status" role="status"></p>
-                </section>
                 <section class="summary-grid patient-summary" aria-label="Patient summary">
                     <a class="card summary" href="#medical-record"><p>Unified Health ID</p><strong id="patient-id" class="patient-id" dir="ltr">—</strong></a>
                     <a class="card summary" href="#visits"><p>Last visit</p><strong id="last-visit">—</strong></a>
@@ -86,6 +77,15 @@
                     <a class="button button-primary" href="#appointments">View appointments</a>
                     <a class="button button-outline" href="#prescriptions">View prescriptions</a>
                 </nav>
+                <section class="card patient-history patient-guardian" id="guardian-access" aria-labelledby="guardian-title" hidden>
+                    <h2 id="guardian-title">Guardian access</h2>
+                    <p class="muted">Preview verified guardian access to linked sample child records.</p>
+                    <button class="button button-outline" id="guardian-verify" type="button">Verify sample guardian relationship</button>
+                    <div class="search-controls" id="guardian-choices" hidden>
+                        <div class="filter-field"><label for="guardian-record">Choose a health record</label><select class="field" id="guardian-record"></select></div>
+                    </div>
+                    <p class="muted" id="guardian-status" role="status"></p>
+                </section>
                 <div class="patient-overview-grid">
                     <section class="card" aria-labelledby="updates-title">
                         <div class="card-heading"><h2 id="updates-title">Recent medical updates</h2></div>

@@ -208,13 +208,23 @@
                 </div>
                 <div class="media-layout">
                     <figure class="media-figure">
-                        <div class="media-poster">
+                        <div class="media-poster media-poster-tour">
                             <img src="assets/images/medicore-approved-consultation.png" width="1280" height="720" loading="lazy" decoding="async" alt="A doctor points to a laptop while consulting with an adult patient">
-                            <button class="media-play" type="button" aria-controls="product-tour" aria-haspopup="dialog" hidden>
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5Zm4 5h6m-6 4h6m-6 4h4"/></svg>
-                                <span>Open interactive walkthrough</span>
-                            </button>
-                            <span class="media-placeholder">6-step interactive tour</span>
+                            <div class="media-tour-intro">
+                                <p class="media-tour-label" id="walkthrough-steps-label">6-step interactive tour</p>
+                                <ol class="media-tour-steps" role="list" aria-labelledby="walkthrough-steps-label">
+                                    <li>Doctor Login</li>
+                                    <li>Patient Search</li>
+                                    <li>Medical History</li>
+                                    <li>New Medical Visit</li>
+                                    <li>Citizen Login</li>
+                                    <li>Updated Medical Record</li>
+                                </ol>
+                                <button class="media-play" type="button" aria-controls="product-tour" aria-haspopup="dialog" hidden>
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5Zm4 5h6m-6 4h6m-6 4h4"/></svg>
+                                    <span>Open interactive walkthrough</span>
+                                </button>
+                            </div>
                         </div>
                         <!-- A future recording can be added separately with native controls and a caption track. -->
                         <figcaption>AI-generated illustration of a doctor reviewing information on a laptop with a patient in a fictional clinic.</figcaption>
