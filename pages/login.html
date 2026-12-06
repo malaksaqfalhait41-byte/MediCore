@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="../assets/css/login.css">
     <script src="../assets/js/dashboard-data.js" defer></script>
     <script src="../assets/js/login.js" defer></script>
+    <script src="../assets/js/login-role-switch.js" defer></script>
 </head>
 <body class="login-page">
     <a class="skip" href="#login-title">Skip to login</a>
@@ -37,8 +38,15 @@
                 </aside>
                 <noscript><p>Enable JavaScript to try the sign-in demo.</p></noscript>
                 <form id="login-form" novalidate>
-                    <label for="role">Role</label>
-                    <select class="field" id="role">
+                    <fieldset class="role-switch">
+                        <legend>Role</legend>
+                        <div class="role-switch-options">
+                            <label><input type="radio" name="role-choice" value="patient"><span>Citizen</span></label>
+                            <label><input type="radio" name="role-choice" value="doctor" checked><span>Doctor</span></label>
+                        </div>
+                    </fieldset>
+                    <!-- Kept as the role value login.js reads; the segmented control above mirrors it. -->
+                    <select class="field" id="role" hidden>
                         <option value="doctor">Doctor Login</option>
                         <option value="patient">Patient Login</option>
                     </select>

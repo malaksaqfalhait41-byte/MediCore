@@ -9,6 +9,18 @@
 .demo-fill { margin-top: .35rem; padding: .2rem 0; border: 0; background: transparent; color: var(--primary); font-size: .85rem; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
 #login-form { margin-top: .9rem; }
 #login-form > label { display: block; margin: .65rem 0 .25rem; font-size: .88rem; font-weight: 650; }
+.role-switch { min-width: 0; margin: .65rem 0 0; padding: 0; border: 0; }
+.role-switch legend { margin-bottom: .25rem; padding: 0; font-size: .88rem; font-weight: 650; }
+.role-switch-options { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--navy-secondary); }
+.role-switch-options label { position: relative; display: block; }
+.role-switch-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.role-switch-options span { display: flex; align-items: center; justify-content: center; min-height: 42px; padding-inline: .75rem; border-radius: .45rem; color: var(--muted); font-size: .9rem; font-weight: 650; }
+.role-switch-options label:hover input:not(:checked) + span { background: var(--blue-soft); color: var(--text); }
+.role-switch-options input:checked + span { background: var(--primary); color: var(--navy); }
+.role-switch-options input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+    .role-switch-options span { transition: background-color .16s ease, color .16s ease; }
+}
 .password-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
 #password-toggle { min-width: 4rem; }
 .login-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; margin-top: .75rem; font-size: .85rem; }

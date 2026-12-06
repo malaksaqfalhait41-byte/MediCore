@@ -12,6 +12,19 @@
 .media-poster .media-play .icon { fill: var(--primary); stroke: var(--primary); }
 .media-placeholder { position: absolute; z-index: 1; bottom: .65rem; left: .65rem; border-radius: .4rem; padding: .22rem .55rem; background: var(--navy); color: var(--white); font-size: .75rem; }
 .care-photo img { aspect-ratio: 3 / 2; height: auto; }
+
+/* Home walkthrough: shorter poster that previews the tour steps beside the open button. */
+.media-poster-tour { display: flex; align-items: center; aspect-ratio: auto; min-height: clamp(15rem, 26vw, 19rem); padding: clamp(1rem, 3vw, 1.75rem); }
+.media-poster-tour::after { background: linear-gradient(90deg, rgb(11 18 32 / .95) 0%, rgb(11 18 32 / .84) 50%, rgb(11 18 32 / .3) 100%); }
+[dir="rtl"] .media-poster-tour::after { background: linear-gradient(270deg, rgb(11 18 32 / .95) 0%, rgb(11 18 32 / .84) 50%, rgb(11 18 32 / .3) 100%); }
+.media-tour-intro { position: relative; z-index: 1; display: grid; gap: .9rem; width: min(100%, 27rem); }
+.media-tour-label { margin: 0; color: var(--primary); font-size: .75rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+[dir="rtl"] .media-tour-label { letter-spacing: normal; }
+.media-tour-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem 1rem; margin: 0; padding: 0; list-style: none; counter-reset: tour-step; }
+.media-tour-steps li { display: flex; align-items: center; gap: .5rem; color: var(--white); font-size: .875rem; line-height: 1.3; counter-increment: tour-step; }
+.media-tour-steps li::before { content: counter(tour-step); display: inline-grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--primary); border-radius: 50%; color: var(--primary); font-size: .75rem; font-weight: 700; }
+[dir="rtl"] .media-tour-steps li::before { content: counter(tour-step, arabic-indic); }
+.media-poster-tour .media-play { justify-self: start; }
 .media-layout figcaption { padding: .65rem .85rem; color: var(--muted); font-size: .8rem; }
 .media-figure details, .media-figure .media-error { padding: .7rem .85rem; border-top: 1px solid var(--border); }
 [data-demo-media] summary { min-height: 44px; padding-block: .48rem; color: var(--primary); cursor: pointer; font-weight: 650; }
@@ -23,6 +36,11 @@
 .tutorial-body .media-play { width: fit-content; }
 @media (max-width: 750px) {
     .media-layout { grid-template-columns: 1fr; }
+    .media-poster-tour { min-height: 0; }
+    .media-poster-tour::after, [dir="rtl"] .media-poster-tour::after { background: rgb(11 18 32 / .86); }
+}
+@media (max-width: 360px) {
+    .media-tour-steps { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .media-poster img, .care-photo img { transition: filter .25s ease; }
