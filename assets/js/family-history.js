@@ -1,53 +1,17 @@
-// Fictional, record-scoped family history. Relative IDs identify people, not access grants.
+// Record-scoped family history. Relative IDs identify people, not access grants.
 const familyHistory = (() => {
-    const ahmad = 'MC-DEMO-014';
-    const layan = 'MC-DEMO-061';
-    const adam = 'MC-DEMO-062';
-    const roles = [
-        ['Father', 'Paternal'], ['Mother', 'Maternal'],
-        ['Paternal grandfather', 'Paternal'], ['Paternal grandmother', 'Paternal'],
-        ['Maternal grandfather', 'Maternal'], ['Maternal grandmother', 'Maternal'],
-    ];
-    const parentsAndGrandparents = [ahmad, 'khalil-mother', 'khalil-grandfather', 'khalil-grandmother', 'saleh-grandfather', 'saleh-grandmother'];
-    const kin = new Map([
-        [ahmad, { ancestors: [...parentsAndGrandparents.slice(2, 4)], others: [[layan, 'Daughter'], [adam, 'Son'], ['khalil-sister', 'Sister']] }],
-        [layan, { ancestors: parentsAndGrandparents, others: [[adam, 'Brother'], ['khalil-sister', 'Paternal aunt', 'Paternal']] }],
-        [adam, { ancestors: parentsAndGrandparents, others: [[layan, 'Sister'], ['khalil-sister', 'Paternal aunt', 'Paternal']] }],
-    ]);
-    const conditions = [
-        'Type 2 diabetes', 'Coronary artery disease', 'Hypertension', 'Beta thalassemia',
-        'Sickle cell disease', 'Colorectal cancer', 'Breast cancer', 'Familial hypercholesterolemia',
-    ];
-    const seed = {
-        [ahmad]: [
-            { id: 'a1', relative: 'khalil-grandfather', condition: conditions[0], age: 54, verified: true, hereditary: false },
-            { id: 'a2', relative: 'khalil-grandmother', condition: conditions[2], age: null, verified: true, hereditary: false },
-            { id: 'a3', relative: 'khalil-sister', condition: conditions[3], age: null, verified: false, hereditary: false },
-        ],
-        [layan]: [{ id: 'l1', relative: 'khalil-grandfather', condition: conditions[0], age: 54, verified: true, hereditary: false }],
-        [adam]: [{ id: 'd1', relative: 'khalil-grandmother', condition: conditions[2], age: null, verified: true, hereditary: false }],
-        'MC-DEMO-063': [],
-    };
-
-    function relatives(id) {
-        const family = kin.get(id);
-        return [
-            ...roles.map(([role, branch], i) => ({
-                id: family?.ancestors[i] || 'slot-' + i, known: Boolean(family?.ancestors[i]), role, branch,
-            })),
-            ...(family?.others || []).map(([id, role, branch = 'Immediate family']) => ({ id, role, branch, known: true })),
-        ];
-    }
+    // Father, mother and four grandparents come first in the relatives list.
+    const ancestorCount = 6;
 
     function render(root, patient, canEdit) {
-        const lookup = relatives(patient.id);
-        let recorded;
-        try {
-            recorded = medicalStore.familyEntries(patient.healthId, seed[patient.healthId]);
-        } catch {
+        const family = patient.family;
+        if (!family) {
             root.replaceChildren(node('p', 'Family history is unavailable in this browser.'));
             return;
         }
+        const lookup = family.relatives;
+        const conditions = family.conditions;
+        const recorded = family.collected ? family.entries : undefined;
         const entries = recorded || [];
         const visible = canEdit ? entries : entries.filter(entry => entry.verified);
         const verified = visible.filter(entry => entry.verified);
@@ -97,7 +61,7 @@ const familyHistory = (() => {
 
         const others = node('details', null, 'family-other');
         others.append(node('summary', 'Siblings and other relatives'));
-        if (lookup.length > roles.length) others.append(...lookup.slice(roles.length).map(card));
+        if (lookup.length > ancestorCount) others.append(...lookup.slice(ancestorCount).map(card));
         else others.append(node('p', 'Relative information unavailable.'));
 
         const assessment = node('div', null, 'family-assessment');
@@ -148,9 +112,9 @@ const familyHistory = (() => {
                 editing = null;
                 status.textContent = '';
             });
-            form.addEventListener('submit', event => {
+            form.addEventListener('submit', async event => {
                 event.preventDefault();
-                if (!canEdit() || !root.isConnected) return;
+                if (!canEdit() || !root.isConnected || save.disabled) return;
                 const years = age.value === '' ? null : Number(age.value);
                 if (!lookup.some(item => item.id === relative.value) || !conditions.includes(condition.value) ||
                     (years !== null && (!Number.isInteger(years) || years < 0 || years > 125))) {
@@ -158,20 +122,23 @@ const familyHistory = (() => {
                     return;
                 }
                 const entry = {
-                    id: editing?.id || crypto.randomUUID(), relative: relative.value, condition: condition.value, age: years,
+                    id: editing?.id ?? null, relative: relative.value, condition: condition.value, age: years,
                     verified: verification.value === 'verified', hereditary: hereditary.value === 'established',
                 };
-                try {
-                    const latest = medicalStore.familyEntries(patient.healthId, seed[patient.healthId]) || [];
-                    if (latest.some(item => item.id !== entry.id && item.relative === entry.relative && item.condition === entry.condition)) {
-                        status.textContent = 'This relative and condition are already recorded. Edit the existing entry.';
-                        return;
-                    }
-                    medicalStore.add(patient.healthId, 'family', entry);
-                } catch {
-                    status.textContent = 'Family history could not be saved in this browser.';
+                if (entries.some(item => item.id !== entry.id && item.relative === entry.relative && item.condition === entry.condition)) {
+                    status.textContent = 'This relative and condition are already recorded. Edit the existing entry.';
                     return;
                 }
+                save.disabled = true;
+                try {
+                    patient.family = await medicalStore.saveFamily(patient.healthId, entry);
+                } catch (error) {
+                    status.textContent = error.status === 409 ? error.message : 'Family history could not be saved.';
+                    return;
+                } finally {
+                    save.disabled = false;
+                }
+                if (!canEdit() || !root.isConnected) return;
                 render(root, patient, canEdit);
                 const saved = node('p', 'Family history saved.');
                 saved.setAttribute('role', 'status');

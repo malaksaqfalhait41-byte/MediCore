@@ -1,12 +1,15 @@
-(() => {
-    if (!demoSession.requireRole('patient')) return;
+(async () => {
+    const session = await authSession.requireRole('patient');
+    if (!session) return;
     const byId = (id) => document.getElementById(id);
     const query = byId('history-query');
     const facility = byId('history-facility');
     const report = byId('lab-report');
-    const ownerId = demoSession.patientId();
+    const ownerId = session.patient.id;
+    let guardian = session.guardian;
     let activePatientId = ownerId;
     let patient;
+    let loadSequence = 0;
 
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -151,17 +154,32 @@
         byId('patient-notifications').replaceChildren(...(alerts.length ? alerts : [element('li', 'No alerts for this record.')]));
     }
 
-    function renderRecord() {
-        if (report.open) report.close();
-        if (activePatientId !== ownerId && (!citizenData.hasGuardianAccess(ownerId) || !citizenData.children(ownerId).includes(activePatientId))) {
-            activePatientId = ownerId;
-            renderGuardian();
+    async function renderRecord() {
+        const sequence = ++loadSequence;
+        let loaded;
+        try {
+            loaded = await medicalStore.patient(activePatientId);
+        } catch (error) {
+            if (sequence !== loadSequence) return;
+            // Access to a child's record was withdrawn: fall back to the citizen's own record.
+            if (error.status === 403 && activePatientId !== ownerId) {
+                activePatientId = ownerId;
+                renderGuardian();
+                return renderRecord();
+            }
+            if (error.status === 401) {
+                location.replace('login.html?role=patient');
+                return;
+            }
+            byId('patient-welcome').textContent = error.message;
+            return;
         }
-        const { patients, appointments, previousAppointments, referrals } = medicalStore.records();
-        patient = patients.find((item) => item.id === activePatientId);
+        if (sequence !== loadSequence) return;
+        if (report.open) report.close();
+        patient = loaded;
         familyHistory.render(byId('family-medical-history'), patient);
-        const upcoming = appointments.filter((item) => item.patientId === activePatientId)
-            .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+        const upcoming = patient.appointments;
+        const previous = patient.previousAppointments;
         byId('patient-welcome').textContent = 'Welcome, ' + patient.name;
         byId('patient-id').textContent = patient.id;
         byId('last-visit').textContent = patient.visits[0] ? medicalStore.formatDate(patient.visits[0].date) : 'No visits recorded.';
@@ -196,16 +214,13 @@
             ...['medication', 'dosage', 'frequency'].map((field) => medicalStore.entryText(item, field)), item.doctor, item.facility || 'Not recorded', dateNode(item.date), statusBadge(item.status),
         ]), 7);
         renderTable('patient-upcoming', upcoming.map(appointmentRow), 7);
-        renderTable('patient-previous', previousAppointments.filter((item) => item.patientId === activePatientId).map(appointmentRow), 7);
-        renderTable('patient-referrals', referrals.filter((item) => item.patientId === activePatientId).map((item) => [
+        renderTable('patient-previous', previous.map(appointmentRow), 7);
+        renderTable('patient-referrals', patient.referrals.map((item) => [
             patient.name, dashboardUI.patientId(patient.id), item.from, item.to, item.doctor || 'Not recorded', dateNode(item.date), medicalStore.entryText(item, 'reason'), statusBadge(item.status),
         ]), 8);
         renderLabs();
         renderNotifications();
-        renderLifelong(
-            [...upcoming, ...previousAppointments.filter(item => item.patientId === activePatientId)],
-            referrals.filter(item => item.patientId === activePatientId),
-        );
+        renderLifelong([...upcoming, ...previous], patient.referrals);
     }
 
     function renderLifelong(appointments, referrals) {
@@ -226,35 +241,40 @@
     }
 
     function renderGuardian() {
-        const linked = citizenData.children(ownerId);
         const panel = byId('guardian-access');
-        if (!linked.length) return;
+        if (!guardian?.linked) return;
         panel.hidden = false;
         const select = byId('guardian-record');
         const verify = byId('guardian-verify');
-        const unlocked = citizenData.hasGuardianAccess(ownerId);
+        const unlocked = guardian.verified;
         verify.hidden = unlocked;
         byId('guardian-choices').hidden = !unlocked;
         select.replaceChildren(new Option('My health record', ownerId));
         if (unlocked) {
-            for (const id of linked) select.add(new Option(demoPatients.find(item => item.id === id).name, id));
+            for (const child of guardian.children) select.add(new Option(child.name, child.id));
         }
         select.value = activePatientId;
     }
 
-    byId('guardian-verify').addEventListener('click', () => {
+    byId('guardian-verify').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        if (button.disabled) return;
+        button.disabled = true;
         try {
-            if (!citizenData.verifyGuardian(ownerId)) return;
+            const result = await api.post('guardian/verify.php');
+            guardian = { ...guardian, verified: true, children: result.children };
             byId('guardian-status').textContent = 'Sample guardian relationship verified.';
             renderGuardian();
             byId('guardian-record').focus();
         } catch {
-            byId('guardian-status').textContent = 'Guardian verification could not be saved in this browser.';
+            byId('guardian-status').textContent = 'Guardian verification could not be saved.';
+        } finally {
+            button.disabled = false;
         }
     });
     byId('guardian-record').addEventListener('change', event => {
         const id = event.target.value;
-        if (id !== ownerId && (!citizenData.hasGuardianAccess(ownerId) || !citizenData.children(ownerId).includes(id))) return;
+        if (id !== ownerId && (!guardian?.verified || !guardian.children.some(child => child.id === id))) return;
         if (report.open) report.close();
         activePatientId = id;
         byId('guardian-status').textContent = id === ownerId ? 'Viewing your own record.' : 'Viewing a linked child’s record.';
@@ -276,21 +296,18 @@
         }
     }
 
-    query.addEventListener('input', renderHistory);
-    facility.addEventListener('change', renderHistory);
+    query.addEventListener('input', () => patient && renderHistory());
+    facility.addEventListener('change', () => patient && renderHistory());
     byId('history-filter').addEventListener('submit', (event) => {
         event.preventDefault();
-        renderHistory();
+        if (patient) renderHistory();
     });
-    byId('history-filter').addEventListener('reset', () => requestAnimationFrame(renderHistory));
+    byId('history-filter').addEventListener('reset', () => requestAnimationFrame(() => patient && renderHistory()));
     addEventListener('hashchange', updateNavigation);
-    medicalStore.subscribe(renderRecord);
-    addEventListener('storage', event => {
-        if (event.key === 'medicore.guardianVerification.' + ownerId || event.key === null) {
-            renderRecord();
-            renderGuardian();
-        }
+    // Show updates made by the care team while the dashboard was in the background.
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') renderRecord();
     });
-    renderRecord();
+    await renderRecord();
     updateNavigation();
 })();

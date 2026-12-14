@@ -1,5 +1,5 @@
 const hospitalData = (() => {
-    const source = new URL('../data/hospitals.json', document.currentScript.src);
+    const source = new URL('../../api/hospitals/list.php', document.currentScript.src);
     let pending;
 
     function load() {

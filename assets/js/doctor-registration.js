@@ -41,7 +41,7 @@
         facility.removeAttribute('aria-invalid');
         updateFacilities();
     });
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
         event.preventDefault();
         if (submit.disabled) return;
         const selected = hospitals.find(row => row.id === facility.value && row.governorate_en === governorate.value);
@@ -53,8 +53,23 @@
             invalid.focus();
             return;
         }
+        submit.disabled = true;
+        try {
+            await api.post('doctors/register.php', {
+                name: name.value.trim(), email: email.value.trim(), governorate: governorate.value, hospitalId: selected.id,
+            });
+        } catch (error) {
+            const field = { name, email, hospitalId: facility, governorate }[error.field];
+            if (field) field.setAttribute('aria-invalid', 'true');
+            status.textContent = error.status === 0
+                ? 'The MediCore server could not be reached. Start Apache and MySQL in XAMPP and try again.'
+                : error.message;
+            return;
+        } finally {
+            submit.disabled = false;
+        }
         reviewed = selected;
-        status.textContent = 'Registration preview ready. No information was saved.';
+        status.textContent = 'Registration submitted. An administrator will review it before the account can sign in.';
         drawPreview();
     });
     document.addEventListener('medicore-language-change', refreshLanguage);

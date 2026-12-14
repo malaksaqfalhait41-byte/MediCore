@@ -1,9 +1,17 @@
-(() => {
-    if (!demoSession.requireRole('doctor')) return;
+(async () => {
+    const session = await authSession.requireRole('doctor');
+    if (!session) return;
 
-    let { patients, appointments, previousAppointments, referrals, activity } = medicalStore.records();
     const byId = (id) => document.getElementById(id);
-    let activePatientId;
+    let overview = { totalPatients: 0, recentVisits: [], appointments: [], referrals: [], prescriptions: [], labs: [], conditionAlerts: [], activity: [] };
+    let editorOptions = { facilities: [], doctors: [] };
+    // Patients seen in search results or schedules, by Health ID.
+    const knownPatients = new Map();
+    let activePatient = null;
+    let requestedPatient = null;
+    let requestedSection;
+    let searchSequence = 0;
+
     const queryField = byId('patient-query');
     const patientStatus = byId('patient-status');
     byId('patient-search-help').textContent = 'Search by name, National ID, or Health ID, or filter by status.';
@@ -14,16 +22,28 @@
     const profileContent = profile.querySelector('.profile-content');
     const authorization = element('div', undefined, 'profile-content');
     const authorizeButton = element('button', 'Authorize sample record access', 'button button-primary');
+    const authorizationStatus = element('p');
+    authorizationStatus.setAttribute('role', 'status');
     authorizeButton.type = 'button';
-    authorization.append(element('p', 'Confirm an authorized care relationship to open this sample record. This check is simulated.'), authorizeButton);
+    authorization.append(element('p', 'Confirm an authorized care relationship to open this sample record. Each access is logged.'), authorizeButton, authorizationStatus);
     profileContent.before(authorization);
-    let requestedPatientId;
-    let requestedSection;
 
-    authorizeButton.addEventListener('click', () => {
-        const patient = patients.find(item => item.id === requestedPatientId);
-        if (!patient || !profile.open) return;
-        activePatientId = patient.id;
+    authorizeButton.addEventListener('click', async () => {
+        if (!requestedPatient || !profile.open || authorizeButton.disabled) return;
+        const requested = requestedPatient;
+        authorizeButton.disabled = true;
+        authorizationStatus.textContent = '';
+        let patient;
+        try {
+            patient = await medicalStore.patient(requested.id);
+        } catch (error) {
+            authorizationStatus.textContent = error.message;
+            return;
+        } finally {
+            authorizeButton.disabled = false;
+        }
+        if (!profile.open || requestedPatient !== requested) return;
+        activePatient = patient;
         renderProfile(patient);
         byId('editor-status').textContent = '';
         profile.querySelector('.demo-editor').open = false;
@@ -37,7 +57,7 @@
     });
     profile.addEventListener('close', () => {
         if (profile.open) return;
-        activePatientId = requestedPatientId = requestedSection = null;
+        activePatient = requestedPatient = requestedSection = null;
         profileContent.hidden = true;
         byId('doctor-family-history').replaceChildren();
     });
@@ -132,7 +152,7 @@
         ]);
         const family = byId('doctor-family-history');
         family.hidden = false;
-        familyHistory.render(family, patient, () => profile.open && activePatientId === patient.id);
+        familyHistory.render(family, patient, () => profile.open && activePatient === patient);
         byId('history-summary').textContent = patient.history || 'No clinical history recorded.';
         byId('profile-allergies').replaceChildren(...patient.allergies.map((item) => element('li', item)));
         byId('profile-medications').replaceChildren(...profileEntries(patient.medications, ['medication']));
@@ -142,11 +162,10 @@
         byId('profile-vaccinations').replaceChildren(...profileEntries(patient.vaccinations, ['name', 'doctor', 'facility', 'date']));
         byId('profile-reports').replaceChildren(...profileEntries(patient.reports, ['test', 'report', 'doctor', 'facility', 'date']));
         byId('profile-labs').replaceChildren(...profileEntries(patient.labs, ['test', 'doctor', 'facility', 'date', 'status', 'report']));
-        const patientAppointments = [...appointments, ...previousAppointments].filter((item) => item.patientId === patient.id);
+        const patientAppointments = [...patient.appointments, ...patient.previousAppointments];
         byId('profile-appointments').replaceChildren(...profileEntries(patientAppointments, ['date', 'time', 'facility', 'department', 'doctor', 'status']));
-        const patientReferrals = referrals.filter((item) => item.patientId === patient.id);
-        byId('profile-referrals').replaceChildren(...profileEntries(patientReferrals, ['from', 'to', 'doctor', 'date', 'reason', 'status']));
-        const timeline = medicalStore.timeline(patient, patientAppointments, patientReferrals, { clinical: true });
+        byId('profile-referrals').replaceChildren(...profileEntries(patient.referrals, ['from', 'to', 'doctor', 'date', 'reason', 'status']));
+        const timeline = medicalStore.timeline(patient, patientAppointments, patient.referrals, { clinical: true });
         byId('visit-history').replaceChildren(...timeline.reverse().map(({ kind, field, entry }) => {
             if (kind === 'Hospital visit') return historyEntry(entry);
             const item = element('li');
@@ -155,14 +174,16 @@
         }));
     }
 
+    // patient: { id, name } where id is the Health ID.
     function openProfile(patient, section) {
-        activePatientId = null;
-        requestedPatientId = patient.id;
+        activePatient = null;
+        requestedPatient = patient;
         requestedSection = section;
         profileContent.hidden = true;
         authorization.hidden = false;
+        authorizationStatus.textContent = '';
         byId('profile-title').textContent = patient.name;
-        byId('profile-id').textContent = patient.healthId;
+        byId('profile-id').textContent = patient.id;
         profile.showModal();
         authorizeButton.focus();
     }
@@ -175,6 +196,12 @@
         return button;
     }
 
+    function patientRef(item) {
+        const ref = { id: item.patientId, name: item.patientName };
+        if (!knownPatients.has(ref.id)) knownPatients.set(ref.id, ref);
+        return ref;
+    }
+
     function patientIdentity(name) {
         const identity = element('span', undefined, 'patient-identity');
         const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('');
@@ -184,27 +211,39 @@
         return identity;
     }
 
-    function renderPatients() {
-        const terms = queryField.value.toLowerCase().trim().split(/\s+/);
-        const matches = patients.filter(({ name, nameAr, healthId, nationalId, status }) => {
-            const searchable = ([name, nameAr, healthId, nationalId].join(' ')).toLowerCase();
-            return terms.every((term) => searchable.includes(term)) &&
-                (!patientStatus.value || status === patientStatus.value);
-        });
+    async function renderPatients() {
+        const sequence = ++searchSequence;
+        let matches;
+        try {
+            ({ patients: matches } = await medicalStore.search(queryField.value.trim(), patientStatus.value));
+        } catch (error) {
+            if (sequence !== searchSequence) return;
+            byId('search-status').textContent = error.message;
+            return;
+        }
+        // A newer search has started; its results replace these.
+        if (sequence !== searchSequence) return;
+        for (const patient of matches) knownPatients.set(patient.id, patient);
         dashboardUI.renderRows('patient-rows', matches.map((patient) => row(
             patientIdentity(patient.name), dashboardUI.patientId(patient.id), medicalStore.formatAge(patient.birthDate), patient.facility,
-            dateNode(patient.visits[0]?.date), badge(patient.status), profileButton(patient),
+            dateNode(patient.lastVisit), badge(patient.status), profileButton(patient),
         )));
         byId('search-status').textContent = matches.length + (matches.length === 1 ? ' fictional record' : ' fictional records');
         byId('no-patients').hidden = matches.length > 0;
     }
 
+    let searchTimer;
+    function scheduleSearch() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(renderPatients, 200);
+    }
+
     function renderAppointments() {
-        const matches = appointments.filter((item) => !appointmentStatus.value || item.status === appointmentStatus.value);
+        const matches = overview.appointments.filter((item) => !appointmentStatus.value || item.status === appointmentStatus.value);
         dashboardUI.renderRows('appointment-rows', matches.map((item) => {
             const time = element('time', item.time);
             time.dateTime = item.time;
-            return row(dateNode(item.date), time, patients.find((patient) => patient.id === item.patientId).name, medicalStore.entryText(item, 'type'), item.facility, medicalStore.entryText(item, 'department'), item.doctor, badge(item.status));
+            return row(dateNode(item.date), time, patientRef(item).name, medicalStore.entryText(item, 'type'), item.facility, medicalStore.entryText(item, 'department'), item.doctor, badge(item.status));
         }));
         byId('appointment-results').textContent = matches.length === 0
             ? 'No appointments match this filter.'
@@ -216,10 +255,11 @@
             ['prescriptions', 'profile-prescriptions-heading', 'medication', 'doctor'],
             ['labs', 'profile-labs-heading', 'test', 'facility'],
         ]) {
-            const rows = patients.flatMap((patient) => patient[section].map((entry) => ({ patient, entry })))
-                .sort((a, b) => b.entry.date.localeCompare(a.entry.date))
-                .map(({ patient, entry }) => row(patientIdentity(patient.name), medicalStore.entryText(entry, field),
-                    entry[related], dateNode(entry.date), badge(entry.status), profileButton(patient, heading)));
+            const rows = overview[section].map((entry) => {
+                const patient = patientRef(entry);
+                return row(patientIdentity(patient.name), medicalStore.entryText(entry, field),
+                    entry[related], dateNode(entry.date), badge(entry.status), profileButton(patient, heading));
+            });
             dashboardUI.renderRows('doctor-' + section, rows);
         }
     }
@@ -234,36 +274,33 @@
     };
 
     function renderActivity() {
-        const updates = activity.slice(-5).reverse().map(({ patientId, type, date }) => {
-            const patient = patients.find((item) => item.id === patientId);
+        const updates = overview.activity.map((entry) => {
             const item = element('li');
-            item.append(element('strong', activityLabels[type]), element('span', patient.name),
-                dashboardUI.patientId(patientId));
-            if (date) item.append(dateNode(date));
+            item.append(element('strong', activityLabels[entry.type]), element('span', entry.patientName),
+                dashboardUI.patientId(entry.patientId));
+            if (entry.date) item.append(dateNode(entry.date));
             return item;
         });
         byId('recent-activity').replaceChildren(...updates, ...seededActivity.slice(0, Math.max(0, 5 - updates.length)));
     }
 
     function renderOverview() {
-        const recentVisits = patients.flatMap((patient) => patient.visits.map((visit) => ({ patient, ...visit })))
-            .sort((a, b) => b.date.localeCompare(a.date))
-            .slice(0, 4);
-        byId('recent-visit-list').replaceChildren(...recentVisits.map((visit) => {
+        byId('recent-visit-list').replaceChildren(...overview.recentVisits.map((visit) => {
             const item = element('li');
-            item.append(medicalStore.entryText(visit, 'type'), element('span', visit.patient.name + ' · ' + visit.facility), dateNode(visit.date));
+            item.append(medicalStore.entryText(visit, 'type'), element('span', visit.patientName + ' · ' + visit.facility), dateNode(visit.date));
             return item;
         }));
-        dashboardUI.renderRows('referral-rows', referrals.map((item) => row(
-            patients.find((patient) => patient.id === item.patientId).name, dashboardUI.patientId(item.patientId), item.from, item.to, item.doctor || 'Not recorded', dateNode(item.date), medicalStore.entryText(item, 'reason'), badge(item.status),
+        dashboardUI.renderRows('referral-rows', overview.referrals.map((item) => row(
+            patientRef(item).name, dashboardUI.patientId(item.patientId), item.from, item.to, item.doctor || 'Not recorded', dateNode(item.date), medicalStore.entryText(item, 'reason'), badge(item.status),
         )));
-        byId('total-patients').textContent = patients.length;
-        byId('total-visits').textContent = recentVisits.length;
-        byId('total-appointments').textContent = appointments.length;
-        const conditionAlerts = patients.filter((patient) => patient.conditions.length).map((patient) => {
+        byId('total-patients').textContent = overview.totalPatients;
+        byId('total-visits').textContent = overview.recentVisits.length;
+        byId('total-appointments').textContent = overview.appointments.length;
+        const conditionAlerts = overview.conditionAlerts.map((entry) => {
+            const patient = patientRef(entry);
             const alert = element('li', undefined, 'alert alert-followup');
             alert.append(element('span', 'Routine', 'badge badge-blue'), element('h3', 'Chronic conditions'),
-                element('p', patient.name + ' · ' + patient.id), element('p', patient.conditions.join(' · ')), profileButton(patient));
+                element('p', patient.name + ' · ' + patient.id), element('p', entry.conditions.join(' · ')), profileButton(patient));
             return alert;
         });
         const alerts = document.querySelector('#alerts .alert-list');
@@ -275,20 +312,22 @@
 
     byId('patient-search').addEventListener('submit', (event) => {
         event.preventDefault();
+        clearTimeout(searchTimer);
         renderPatients();
     });
     byId('patient-search').addEventListener('reset', () => {
         requestAnimationFrame(() => {
+            clearTimeout(searchTimer);
             renderPatients();
             queryField.focus();
         });
     });
-    queryField.addEventListener('input', renderPatients);
+    queryField.addEventListener('input', scheduleSearch);
     patientStatus.addEventListener('change', renderPatients);
     appointmentStatus.addEventListener('change', renderAppointments);
     for (const link of document.querySelectorAll('[data-alert-patient]')) {
         link.addEventListener('click', (event) => {
-            const patient = patients.find((item) => item.id === link.dataset.alertPatient);
+            const patient = knownPatients.get(link.dataset.alertPatient);
             if (!patient) return;
             event.preventDefault();
             openProfile(patient);
@@ -326,7 +365,10 @@
         const type = byId('edit-type').value;
         byId('editor-fields').replaceChildren(...editFields[type].map(([key, name, control = 'text']) => {
             const wrap = element('label', name);
-            const choices = { facility: demoFacilityList, doctor: Object.values(demoDoctors).map(({ name }) => name) }[control];
+            const choices = {
+                facility: editorOptions.facilities.map(({ id, label }) => [String(id), label]),
+                doctor: editorOptions.doctors.map(({ id, name: doctor }) => [String(id), doctor]),
+            }[control];
             const input = element(choices || control === 'visibility' ? 'select' : control === 'textarea' ? 'textarea' : 'input', undefined, 'field');
             input.name = key;
             input.required = !['medications', 'followUp'].includes(key);
@@ -336,7 +378,7 @@
             } else if (choices) {
                 const placeholder = element('option', control === 'doctor' ? 'Select doctor' : 'Select facility');
                 placeholder.value = '';
-                input.append(placeholder, ...choices.map((value) => new Option(value, value)));
+                input.append(placeholder, ...choices.map(([value, label]) => new Option(label, value)));
             } else if (control !== 'textarea') {
                 input.type = control;
             }
@@ -350,10 +392,11 @@
         byId('editor-status').textContent = '';
         renderEditor();
     });
-    byId('record-edit').addEventListener('submit', (event) => {
+    byId('record-edit').addEventListener('submit', async (event) => {
         event.preventDefault();
+        const form = event.currentTarget;
         const type = byId('edit-type').value;
-        const fields = Object.fromEntries(Array.from(new FormData(event.currentTarget), ([key, value]) => [key, value.trim()]));
+        const fields = Object.fromEntries(Array.from(new FormData(form), ([key, value]) => [key, value.trim()]));
         const status = byId('editor-status');
         const inputs = Array.from(byId('editor-fields').querySelectorAll('.field'));
         for (const input of inputs) input.removeAttribute('aria-invalid');
@@ -368,31 +411,57 @@
             status.textContent = 'Choose two different facilities.';
             return;
         }
-        if (type === 'prescription') fields.status = 'Active';
-        if (type === 'referral') fields.status = 'Awaiting review';
-        if (type === 'lab' || type === 'report') fields.status = 'Reviewed';
-        if (type === 'appointment') fields.status = 'Confirmed';
-        fields.enteredFields = editFields[type].filter(([, , control = 'text']) => ['text', 'textarea'].includes(control)).map(([field]) => field);
+        const submit = form.querySelector('[type="submit"]');
+        if (!profile.open || !activePatient || submit?.disabled) return;
+        const patient = activePatient;
+        if (submit) submit.disabled = true;
         try {
-            if (!profile.open || !activePatientId) return;
-            medicalStore.add(activePatientId, type, fields);
-            renderEditor();
-            status.textContent = 'Fictional update saved in this browser.';
-        } catch {
-            status.textContent = 'Browser storage is unavailable. The update was not saved.';
+            await medicalStore.add(patient.id, type, fields);
+        } catch (error) {
+            const field = inputs.find((input) => input.name === error.field);
+            if (field) {
+                field.setAttribute('aria-invalid', 'true');
+                field.focus();
+            }
+            status.textContent = error.status === 0 ? 'The MediCore server could not be reached. The update was not saved.' : error.message;
+            return;
+        } finally {
+            if (submit) submit.disabled = false;
         }
+        renderEditor();
+        status.textContent = 'Update saved to the health record.';
+        await refreshRecords();
     });
 
-    function refreshRecords() {
-        ({ patients, appointments, previousAppointments, referrals, activity } = medicalStore.records());
-        renderPatients();
+    async function refreshRecords() {
+        try {
+            overview = await medicalStore.overview();
+        } catch (error) {
+            byId('search-status').textContent = error.message;
+        }
         renderAppointments();
         renderOverview();
         renderClinicalLists();
         renderActivity();
-        if (profile.open && activePatientId) renderProfile(patients.find((patient) => patient.id === activePatientId));
+        renderPatients();
+        if (profile.open && activePatient) {
+            const current = activePatient;
+            try {
+                const latest = await medicalStore.patient(current.id);
+                if (activePatient !== current) return;
+                activePatient = latest;
+                renderProfile(latest);
+            } catch {
+                // The open record keeps showing the last loaded version.
+            }
+        }
     }
-    medicalStore.subscribe(refreshRecords);
-    refreshRecords();
+
+    try {
+        editorOptions = await medicalStore.options();
+    } catch {
+        // The editor lists stay empty; saving will report the problem.
+    }
+    await refreshRecords();
     updateNavigation();
 })();

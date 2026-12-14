@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../assets/css/hospital-network.css">
     <script src="../assets/js/arabic.js?v=citizen" defer></script>
     <script src="../assets/js/language.js?v=copy-review" defer></script>
+    <script src="../assets/js/api.js" defer></script>
     <script src="../assets/js/hospital-data.js" defer></script>
     <script src="../assets/js/doctor-registration.js" defer></script>
 </head>
@@ -28,7 +29,7 @@
             <div class="card login-content">
                 <p class="eyebrow">Proposed academic demonstration</p>
                 <h1 id="registration-title" tabindex="-1">Doctor registration demo</h1>
-                <p class="muted">Use fictional details to preview registration. This form creates no account and saves no information.</p>
+                <p class="muted">Use fictional details to register. The request is saved and waits for approval before the account can sign in.</p>
                 <noscript><p>Enable JavaScript to choose a hospital.</p></noscript>
                 <form id="doctor-registration" novalidate>
                     <label for="demo-name">Fictional name</label>
@@ -39,7 +40,7 @@
                     <select class="field" id="registration-governorate" required disabled></select>
                     <label for="registration-hospital">Hospital</label>
                     <select class="field" id="registration-hospital" required disabled></select>
-                    <button class="button button-primary" type="submit" disabled>Review registration</button>
+                    <button class="button button-primary" type="submit" disabled>Submit registration</button>
                     <p id="registration-status" class="muted" role="status">Loading hospitals…</p>
                     <p id="registration-preview" hidden></p>
                 </form>

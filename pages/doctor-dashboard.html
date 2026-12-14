@@ -9,11 +9,10 @@
     <link rel="stylesheet" href="../assets/css/bilingual.css">
     <script src="../assets/js/arabic.js?v=citizen" defer></script>
     <script src="../assets/js/language.js?v=copy-review" defer></script>
-    <script src="../assets/js/citizen-data.js" defer></script>
-    <script src="../assets/js/demo-session.js" defer></script>
+    <script src="../assets/js/api.js" defer></script>
+    <script src="../assets/js/session.js" defer></script>
     <link rel="stylesheet" href="../assets/css/dashboard.css">
     <link rel="stylesheet" href="../assets/css/dashboard-ui.css">
-    <script src="../assets/js/dashboard-data.js" defer></script>
     <script src="../assets/js/medical-store.js" defer></script>
     <script src="../assets/js/dashboard-ui.js" defer></script>
     <link rel="stylesheet" href="../assets/css/family-history.css">
@@ -179,8 +178,8 @@
             <details class="demo-editor">
                 <summary>Add to demo record</summary>
                 <form id="record-edit" novalidate>
-                    <p>Use fictional information only. Updates are shared in this browser for the demo.</p>
-                    <p>Demo sign-in and records are local to this browser. Real authorization and device sync require a backend.</p>
+                    <p>Use fictional information only. Updates are saved to the shared health record.</p>
+                    <p>Only signed-in doctors can add entries, and each change is recorded in the activity log.</p>
                     <label for="edit-type">Update type</label>
                     <select class="field" id="edit-type"><option value="note">Medical note</option><option value="diagnosis">Diagnosis</option><option value="prescription">Prescription</option><option value="visit">New visit</option><option value="referral">Referral</option><option value="lab">Lab result</option><option value="appointment">Follow-up appointment</option><option value="allergy">Allergy</option><option value="chronic">Chronic condition</option><option value="vaccination">Vaccination</option><option value="report">Medical report</option></select>
                     <div class="editor-fields" id="editor-fields"></div>

@@ -9,7 +9,7 @@
     function finishHandoff() {
         handoff.classList.remove('is-sending');
         handoff.classList.add('is-received');
-        status.textContent = 'Sample referral received by ' + demoHospitals[demoReferrals[0].toId].short + '.';
+        status.textContent = 'Sample referral received by An-Najah Hospital.';
         replay.firstChild.textContent = 'Replay handoff ';
     }
 

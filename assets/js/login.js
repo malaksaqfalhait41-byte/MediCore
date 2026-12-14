@@ -9,8 +9,10 @@ const dashboardLink = document.querySelector('#doctor-workspace');
 const loginParams = new URLSearchParams(location.search);
 const requestedRole = loginParams.get('role');
 const demoFill = document.querySelector('.demo-fill');
-const demoPassword = citizenData.password;
+// The sample password is the one printed in the Demo mode panel.
+const demoPasswordNode = document.querySelector('.demo-panel code');
 const roleStorageKey = 'medicore.demoRole';
+let demoAccounts = [];
 
 function showStatus(message, kind = '') {
     dashboardLink.hidden = true;
@@ -52,9 +54,17 @@ function saveRolePreference() {
     }
 }
 
+function accountName(value) {
+    return value.trim().toLowerCase().replace(/@medicore\.example$/, '');
+}
+
+function isDemoAccount(selectedRole, account) {
+    return demoAccounts.some((item) => item.role === selectedRole && item.username === account);
+}
+
 if (Array.from(role.options).some((option) => option.value === requestedRole)) role.value = requestedRole;
 const activatedAccount = loginParams.get('account');
-if (role.value === 'patient' && citizenData.accountIds.has(activatedAccount)) identifier.value = activatedAccount;
+if (role.value === 'patient' && activatedAccount && /^[a-z0-9._-]{1,60}$/i.test(activatedAccount)) identifier.value = activatedAccount;
 
 remember.addEventListener('change', () => {
     if (!remember.checked) saveRolePreference();
@@ -77,9 +87,9 @@ passwordToggle.addEventListener('click', () => {
 });
 
 demoFill.addEventListener('click', () => {
-    identifier.value = (demoSession.accepts(role.value, identifier.value.trim().toLowerCase().replace(/@medicore\.example$/, ''))
-        ? identifier.value.trim().toLowerCase().replace(/@medicore\.example$/, '') : role.value) + '@medicore.example';
-    password.value = demoPassword;
+    const account = accountName(identifier.value);
+    identifier.value = (isDemoAccount(role.value, account) ? account : role.value) + '@medicore.example';
+    password.value = demoPasswordNode ? demoPasswordNode.textContent.trim() : '';
     fieldError(identifier, '');
     fieldError(password, '');
     showStatus('Sample sign-in details filled. Use your activation password if you changed it.');
@@ -92,7 +102,6 @@ document.querySelector('#forgot').addEventListener('click', (event) => {
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const account = identifier.value.trim().toLowerCase().replace(/@medicore\.example$/, '');
     const enteredIdentifier = identifier.value.trim();
     const validIdentifier = /^(?:[a-z0-9]+(?:[._-][a-z0-9]+)*)(?:@[a-z0-9.-]+\.[a-z]{2,})?$/i.test(enteredIdentifier);
     const accountError = !enteredIdentifier ? 'Enter the demo email or username.'
@@ -109,40 +118,34 @@ form.addEventListener('submit', async (event) => {
     }
 
     const selectedRole = role.value;
-    const candidate = password.value;
-    let verified = false;
     const submit = form.querySelector('[type="submit"]');
     if (submit.disabled) return;
     submit.disabled = true;
+    let session;
     try {
-        verified = demoSession.accepts(selectedRole, account) && (selectedRole === 'doctor'
-            ? candidate === demoPassword : await citizenData.verifies(account, candidate));
-    } catch {
-        showStatus('This browser could not start the demo session. Open MediCore through the local preview server.', 'error');
+        session = await api.post('auth/login.php', {
+            role: selectedRole, identifier: enteredIdentifier, password: password.value,
+        });
+    } catch (error) {
+        if (error.status === 401) {
+            showStatus('Those details do not match the selected demo role. Check the account or use the fill button.', 'error');
+        } else if (error.status === 0) {
+            showStatus('The MediCore server could not be reached. Start Apache and MySQL in XAMPP and try again.', 'error');
+        } else {
+            showStatus(error.message, 'error');
+        }
         return;
     } finally {
         submit.disabled = false;
     }
-    if (selectedRole !== role.value) return;
-    if (!verified) {
-        showStatus('Those details do not match the selected demo role. Check the account or use the fill button.', 'error');
-        return;
-    }
 
     const saved = saveRolePreference();
-    const roleName = role.value === 'patient' ? 'Patient' : 'Doctor';
+    const patient = session.user.role === 'patient';
     password.value = '';
     if (password.type === 'text') passwordToggle.click();
-    showStatus('Demo login successful as ' + roleName + '.' +
+    showStatus('Demo login successful as ' + (patient ? 'Patient' : 'Doctor') + '.' +
         (saved ? '' : ' This browser could not remember your role.'), 'success');
-    const patient = role.value === 'patient';
-    try {
-        demoSession.start(role.value, account);
-    } catch {
-        showStatus('This browser could not start the demo session. Open MediCore through the local preview server.', 'error');
-        return;
-    }
-    dashboardLink.href = demoSession.dashboard(role.value, loginParams.get('section'));
+    dashboardLink.href = authSession.dashboard(session.user.role, loginParams.get('section'));
     dashboardLink.textContent = patient ? 'Open patient dashboard →' : 'Open doctor workspace →';
     dashboardLink.hidden = false;
     location.assign(dashboardLink.href);
@@ -156,25 +159,28 @@ form.querySelector('[type="submit"]').disabled = false;
 if (loginParams.has('signedOut')) showStatus('You have signed out of the demo.', 'success');
 
 const accountsList = document.querySelector('.demo-accounts ul');
-accountsList.replaceChildren(...[
-    {username: 'doctor', name: 'Doctor'}, ...citizenData.accounts(),
-].map(account => {
-    const row = document.createElement('li');
-    const name = document.createElement('span');
-    const login = document.createElement('code');
-    const choose = document.createElement('button');
-    name.textContent = account.name;
-    login.textContent = account.username;
-    choose.type = 'button';
-    choose.className = 'button button-outline';
-    choose.textContent = 'Use account';
-    choose.addEventListener('click', () => {
-        role.value = account.username === 'doctor' ? 'doctor' : 'patient';
-        identifier.value = account.username;
-        demoFill.click();
-        identifier.focus();
-    });
-    row.append(name, ' · ', login, ' ', choose);
-    return row;
-}));
+api.get('auth/demo-accounts.php').then(({ accounts }) => {
+    demoAccounts = accounts;
+    accountsList.replaceChildren(...accounts.map(account => {
+        const row = document.createElement('li');
+        const name = document.createElement('span');
+        const login = document.createElement('code');
+        const choose = document.createElement('button');
+        name.textContent = account.role === 'doctor' ? 'Doctor' : account.name;
+        login.textContent = account.username;
+        choose.type = 'button';
+        choose.className = 'button button-outline';
+        choose.textContent = 'Use account';
+        choose.addEventListener('click', () => {
+            role.value = account.role;
+            identifier.value = account.username;
+            demoFill.click();
+            identifier.focus();
+        });
+        row.append(name, ' · ', login, ' ', choose);
+        return row;
+    }));
+}).catch(() => {
+    // The static account list in the page stays visible when the list cannot be loaded.
+});
 document.querySelector('#citizen-activation-link').hidden = false;
