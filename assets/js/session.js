@@ -1,11 +1,13 @@
 // Server-side sign-in state for the dashboards and the login page.
 const authSession = (() => {
-    const destinations = { doctor: 'doctor-dashboard.html', patient: 'patient-dashboard.html' };
+    const destinations = { doctor: 'doctor-dashboard.html', patient: 'patient-dashboard.html', admin: 'admin.html' };
     const doctorSections = new Set(['#workspace', '#patients', '#recent-visits', '#appointments', '#prescriptions', '#labs', '#referrals', '#alerts', '#activity']);
     const patientSections = new Set(['#overview', '#medical-record', '#visits', '#prescriptions', '#labs', '#appointments', '#referrals', '#personal-information', '#vaccinations', '#lifelong-timeline', '#medical-reports', '#family-medical-history', '#tutorial']);
 
+    const adminSections = new Set(['#registrations', '#reviewed']);
+
     function dashboard(role, fragment) {
-        const allowed = role === 'doctor' ? doctorSections : patientSections;
+        const allowed = { doctor: doctorSections, patient: patientSections, admin: adminSections }[role];
         return destinations[role] + (allowed.has(fragment) ? fragment : '');
     }
 

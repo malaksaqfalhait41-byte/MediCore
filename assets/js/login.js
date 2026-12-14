@@ -11,7 +11,6 @@ const requestedRole = loginParams.get('role');
 const demoFill = document.querySelector('.demo-fill');
 // The sample password is the one printed in the Demo mode panel.
 const demoPasswordNode = document.querySelector('.demo-panel code');
-const roleStorageKey = 'medicore.demoRole';
 let demoAccounts = [];
 
 function showStatus(message, kind = '') {
@@ -31,28 +30,19 @@ function fieldError(field, message) {
     }
 }
 
-try {
-    const savedRole = localStorage.getItem(roleStorageKey);
-    if (Array.from(role.options).some((option) => option.value === savedRole)) {
-        role.value = savedRole;
-        remember.checked = true;
-    }
-} catch {
-    // Storage can be unavailable when opening the page directly from disk.
-}
+const roleLabels = { doctor: 'Doctor', patient: 'Patient', admin: 'Admin' };
+const dashboardLabels = { doctor: 'Open doctor workspace →', patient: 'Open patient dashboard →', admin: 'Open admin console →' };
+const hasRole = (value) => Array.from(role.options).some((option) => option.value === value);
+let roleTouched = false;
 
-function saveRolePreference() {
-    try {
-        if (remember.checked) {
-            localStorage.setItem(roleStorageKey, role.value);
-        } else {
-            localStorage.removeItem(roleStorageKey);
-        }
-        return true;
-    } catch {
-        return !remember.checked;
-    }
-}
+// The remembered role lives in an HttpOnly cookie, so the server reports it.
+api.get('auth/preferences.php').then((preference) => {
+    if (!preference.role || !hasRole(preference.role)) return;
+    remember.checked = true;
+    if (!hasRole(requestedRole) && !roleTouched) role.value = preference.role;
+}).catch(() => {
+    // Without the preference the page keeps its default role.
+});
 
 function accountName(value) {
     return value.trim().toLowerCase().replace(/@medicore\.example$/, '');
@@ -62,12 +52,12 @@ function isDemoAccount(selectedRole, account) {
     return demoAccounts.some((item) => item.role === selectedRole && item.username === account);
 }
 
-if (Array.from(role.options).some((option) => option.value === requestedRole)) role.value = requestedRole;
+if (hasRole(requestedRole)) role.value = requestedRole;
 const activatedAccount = loginParams.get('account');
 if (role.value === 'patient' && activatedAccount && /^[a-z0-9._-]{1,60}$/i.test(activatedAccount)) identifier.value = activatedAccount;
 
 remember.addEventListener('change', () => {
-    if (!remember.checked) saveRolePreference();
+    if (!remember.checked) api.post('auth/preferences.php', { remember: false }).catch(() => {});
 });
 
 for (const field of [identifier, password]) {
@@ -77,7 +67,10 @@ for (const field of [identifier, password]) {
     });
 }
 
-role.addEventListener('change', () => showStatus(''));
+role.addEventListener('change', () => {
+    roleTouched = true;
+    showStatus('');
+});
 
 passwordToggle.addEventListener('click', () => {
     const reveal = password.type === 'password';
@@ -124,7 +117,7 @@ form.addEventListener('submit', async (event) => {
     let session;
     try {
         session = await api.post('auth/login.php', {
-            role: selectedRole, identifier: enteredIdentifier, password: password.value,
+            role: selectedRole, identifier: enteredIdentifier, password: password.value, remember: remember.checked,
         });
     } catch (error) {
         if (error.status === 401) {
@@ -139,14 +132,12 @@ form.addEventListener('submit', async (event) => {
         submit.disabled = false;
     }
 
-    const saved = saveRolePreference();
-    const patient = session.user.role === 'patient';
+    const signedInRole = session.user.role;
     password.value = '';
     if (password.type === 'text') passwordToggle.click();
-    showStatus('Demo login successful as ' + (patient ? 'Patient' : 'Doctor') + '.' +
-        (saved ? '' : ' This browser could not remember your role.'), 'success');
-    dashboardLink.href = authSession.dashboard(session.user.role, loginParams.get('section'));
-    dashboardLink.textContent = patient ? 'Open patient dashboard →' : 'Open doctor workspace →';
+    showStatus('Demo login successful as ' + roleLabels[signedInRole] + '.', 'success');
+    dashboardLink.href = authSession.dashboard(signedInRole, loginParams.get('section'));
+    dashboardLink.textContent = dashboardLabels[signedInRole];
     dashboardLink.hidden = false;
     location.assign(dashboardLink.href);
 });
@@ -166,7 +157,7 @@ api.get('auth/demo-accounts.php').then(({ accounts }) => {
         const name = document.createElement('span');
         const login = document.createElement('code');
         const choose = document.createElement('button');
-        name.textContent = account.role === 'doctor' ? 'Doctor' : account.name;
+        name.textContent = account.role === 'doctor' ? 'Doctor' : account.role === 'admin' ? 'Administrator' : account.name;
         login.textContent = account.username;
         choose.type = 'button';
         choose.className = 'button button-outline';

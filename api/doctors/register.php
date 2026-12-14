@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/../helpers/bootstrap.php';
 
-// POST { name, email, governorate, hospitalId } : public doctor registration request.
-// The account stays inactive and pending until an administrator approves it and sets a password.
+// POST { name, email, specialty, governorate, hospitalId, password, confirm } : public doctor registration.
+// The account is saved as pending and can sign in only after an administrator approves it.
 require_method('POST');
 $input = read_json_body();
 
@@ -13,8 +13,19 @@ $email = strtolower(clean_text($input['email'] ?? ''));
 if ($email === '' || strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
     throw new ValidationError('Enter a valid email address.', 'email');
 }
+$specialty = valid_choice($input['specialty'] ?? '', DOCTOR_SPECIALTIES, 'specialty');
 $governorate = required_text($input, 'governorate', 80);
 $hospitalRef = clean_text($input['hospitalId'] ?? '');
+
+$password = is_string($input['password'] ?? null) ? $input['password'] : '';
+$confirm = is_string($input['confirm'] ?? null) ? $input['confirm'] : '';
+$length = strlen($password);
+if ($length < 8 || $length > 72) {
+    throw new ValidationError('Enter a password of 8–72 characters.', 'password');
+}
+if (!hash_equals($password, $confirm)) {
+    throw new ValidationError('The passwords do not match.', 'confirm');
+}
 
 $pdo = db();
 $hospital = $pdo->prepare('SELECT id FROM hospitals WHERE ref_code = ? AND governorate_en = ?');
@@ -32,11 +43,11 @@ if ($taken->fetchColumn()) {
 
 $pdo->beginTransaction();
 try {
-    $pdo->prepare("INSERT INTO users (username, email, password_hash, role, is_active) VALUES (?, ?, NULL, 'doctor', 0)")
-        ->execute([$email, $email]);
+    $pdo->prepare("INSERT INTO users (username, email, password_hash, role, is_active) VALUES (?, ?, ?, 'doctor', 1)")
+        ->execute([$email, $email, password_hash($password, PASSWORD_DEFAULT)]);
     $userId = (int) $pdo->lastInsertId();
-    $pdo->prepare("INSERT INTO doctors (user_id, full_name, hospital_id, approval_status) VALUES (?, ?, ?, 'pending')")
-        ->execute([$userId, $name, $hospitalId]);
+    $pdo->prepare("INSERT INTO doctors (user_id, full_name, specialty, hospital_id, approval_status) VALUES (?, ?, ?, ?, 'pending')")
+        ->execute([$userId, $name, $specialty, $hospitalId]);
     log_activity($userId, null, 'doctor_register');
     $pdo->commit();
 } catch (PDOException $error) {

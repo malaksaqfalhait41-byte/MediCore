@@ -6,6 +6,7 @@
 
 USE medicore;
 SET NAMES utf8mb4;
+SET time_zone = '+00:00';
 SET FOREIGN_KEY_CHECKS = 0;
 
 INSERT INTO hospitals (id, ref_code, network_code, name_en, name_ar, network_name, short_name, city, governorate_en, governorate_ar, type_en, type_ar, provider_en, provider_ar, beds, source_note) VALUES
@@ -80,7 +81,8 @@ INSERT INTO users (id, username, email, password_hash, role, is_active) VALUES
 (5, 'citizen.newborn',   'citizen.newborn@medicore.example',   '$2y$10$8gBwdNnNI3nig9zxxb0zb.q7hrLEFNTDo0O9XFa2JojVpQihREdIm', 'patient', 1),
 (6, 'citizen.child',     'citizen.child@medicore.example',     '$2y$10$8gBwdNnNI3nig9zxxb0zb.q7hrLEFNTDo0O9XFa2JojVpQihREdIm', 'patient', 1),
 (7, 'citizen.young',     'citizen.young@medicore.example',     '$2y$10$8gBwdNnNI3nig9zxxb0zb.q7hrLEFNTDo0O9XFa2JojVpQihREdIm', 'patient', 1),
-(8, 'citizen.senior',    'citizen.senior@medicore.example',    '$2y$10$8gBwdNnNI3nig9zxxb0zb.q7hrLEFNTDo0O9XFa2JojVpQihREdIm', 'patient', 1);
+(8, 'citizen.senior',    'citizen.senior@medicore.example',    '$2y$10$8gBwdNnNI3nig9zxxb0zb.q7hrLEFNTDo0O9XFa2JojVpQihREdIm', 'patient', 1),
+(9, 'admin',             'admin@medicore.example',             '$2y$10$8gBwdNnNI3nig9zxxb0zb.q7hrLEFNTDo0O9XFa2JojVpQihREdIm', 'admin',   1);
 
 INSERT INTO doctors (id, user_id, code, full_name, specialty, hospital_id, approval_status, approved_at) VALUES
 (1, 1,    'D01', 'Dr. Rania Khalil',    'Internal Medicine',  38, 'approved', '2026-01-05 09:00:00'),

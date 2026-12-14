@@ -45,7 +45,7 @@ const mediLanguage = (() => {
         return text.replace(/^(\d+) fictional (records?)$/, '$1 $2')
             .replace(' · Palestine (demo locality)', ' · Palestine')
             .replace(/^Demo family contact · /, 'Sample family contact · ')
-            .replace(/^Demo login successful as (Doctor|Patient)\./, 'Signed in as $1.');
+            .replace(/^Demo login successful as (Doctor|Patient|Admin)\./, 'Signed in as $1.');
     }
 
     function update(owner, property, value, write) {

@@ -11,22 +11,31 @@ const api = (() => {
         }
     }
 
-    async function request(path, { method = 'GET', params, body } = {}) {
-        const url = new URL(path, base);
+    function url(path, params) {
+        const target = new URL(path, base);
         if (params) {
             for (const [key, value] of Object.entries(params)) {
-                if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value);
+                if (value !== undefined && value !== null && value !== '') target.searchParams.set(key, value);
             }
         }
+        return target;
+    }
+
+    async function request(path, { method = 'GET', params, body, form } = {}) {
         const options = { method, credentials: 'same-origin', headers: { Accept: 'application/json' } };
         if (method !== 'GET') {
-            options.headers['Content-Type'] = 'application/json';
             options.headers['X-Requested-With'] = 'XMLHttpRequest';
-            options.body = JSON.stringify(body ?? {});
+            if (form) {
+                // The browser sets the multipart boundary itself.
+                options.body = form;
+            } else {
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(body ?? {});
+            }
         }
         let response;
         try {
-            response = await fetch(url, options);
+            response = await fetch(url(path, params), options);
         } catch {
             throw new ApiError('The MediCore server could not be reached.', 0);
         }
@@ -44,5 +53,7 @@ const api = (() => {
         ApiError,
         get: (path, params) => request(path, { params }),
         post: (path, body) => request(path, { method: 'POST', body }),
+        upload: (path, form) => request(path, { method: 'POST', form }),
+        url: (path, params) => url(path, params).href,
     };
 })();

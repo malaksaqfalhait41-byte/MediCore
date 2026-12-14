@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin console | MediCore</title>
+    <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/bilingual.css">
+    <script src="../assets/js/arabic.js?v=citizen" defer></script>
+    <script src="../assets/js/language.js?v=copy-review" defer></script>
+    <script src="../assets/js/api.js" defer></script>
+    <script src="../assets/js/session.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../assets/css/dashboard-ui.css">
+    <script src="../assets/js/dashboard-ui.js" defer></script>
+    <script src="../assets/js/admin.js" defer></script>
+</head>
+<body>
+    <a class="skip" href="#workspace">Skip to workspace</a>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <a class="brand brand-logo" href="../index.html"><img src="../assets/images/medicore-dark.svg" alt="MediCore" width="1728" height="419"></a>
+            <p class="sidebar-label">Administration</p>
+            <button class="button button-outline dashboard-menu" id="dashboard-menu" type="button" aria-controls="dashboard-navigation" aria-expanded="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Dashboard menu</span></button>
+            <nav id="dashboard-navigation" aria-label="Admin navigation">
+                <a href="#registrations"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2m1-13v6m-3-3h6"/></svg> Pending registrations</a>
+                <a href="#reviewed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg> Reviewed registrations</a>
+            </nav>
+            <div class="sidebar-footer">
+                <strong>MediCore network</strong>
+                <span>Doctor account approvals</span>
+            </div>
+        </aside>
+        <div class="dashboard-main">
+            <header class="workspace-bar">
+                <div class="workspace-context">
+                    <span class="workspace-label">Workspace <span aria-hidden="true">/</span> Admin</span>
+                    <span class="demo-user" data-demo-user></span>
+                    <span class="badge badge-blue">Demo mode</span>
+                </div>
+                <div class="workspace-actions">
+                    <button class="button button-outline language-switch" type="button" data-language-switch lang="ar" hidden>العربية</button>
+                    <button class="button button-outline" type="button" data-demo-logout>Log out</button>
+                    <a class="text-link workspace-login" href="login.html">Back to login</a>
+                </div>
+            </header>
+            <main class="workspace" id="workspace" tabindex="-1">
+                <div class="workspace-heading">
+                    <div><p class="eyebrow">Account review</p><h1>Admin console</h1><p class="muted">Approve doctors before they can sign in. Rejected registrations stay blocked.</p></div>
+                </div>
+
+                <section class="summary-grid" aria-label="Registration summary">
+                    <a class="card summary" href="#registrations"><p>Pending registrations</p><strong id="total-pending">—</strong></a>
+                    <a class="card summary" href="#reviewed"><p>Reviewed registrations</p><strong id="total-reviewed">—</strong></a>
+                </section>
+
+                <section class="card workspace-section" id="registrations" aria-labelledby="registrations-title">
+                    <div class="card-heading"><h2 id="registrations-title">Pending registrations</h2><p class="muted">Check each doctor’s details, then approve or reject the account.</p></div>
+                    <div class="table-scroll" role="region" aria-label="Pending registrations table" tabindex="0">
+                        <table><thead><tr><th scope="col">Doctor</th><th scope="col">Email</th><th scope="col">Specialty</th><th scope="col">Hospital</th><th scope="col">Registered</th><th scope="col">Status</th><th scope="col">Decision</th></tr></thead><tbody id="pending-rows"></tbody></table>
+                    </div>
+                    <p id="review-status" class="table-feedback muted" role="status"></p>
+                </section>
+
+                <section class="card workspace-section" id="reviewed" aria-labelledby="reviewed-title">
+                    <div class="card-heading"><h2 id="reviewed-title">Reviewed registrations</h2><p class="muted">The most recent approval decisions.</p></div>
+                    <div class="table-scroll" role="region" aria-label="Reviewed registrations table" tabindex="0">
+                        <table><thead><tr><th scope="col">Doctor</th><th scope="col">Email</th><th scope="col">Specialty</th><th scope="col">Hospital</th><th scope="col">Reviewed</th><th scope="col">Status</th></tr></thead><tbody id="reviewed-rows"></tbody></table>
+                    </div>
+                </section>
+                <noscript><p class="empty-state">Enable JavaScript to review doctor registrations.</p></noscript>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

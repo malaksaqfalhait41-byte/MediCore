@@ -39,7 +39,7 @@ CREATE TABLE users (
     username      VARCHAR(254) NOT NULL,
     email         VARCHAR(254) NOT NULL,
     password_hash VARCHAR(255) NULL,
-    role          ENUM('patient','doctor') NOT NULL,
+    role          ENUM('patient','doctor','admin') NOT NULL,
     is_active     TINYINT(1)   NOT NULL DEFAULT 1,
     last_login_at DATETIME     NULL,
     created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -101,13 +101,16 @@ CREATE TABLE doctors (
     hospital_id     INT UNSIGNED NOT NULL,
     approval_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
     approved_at     DATETIME     NULL,
+    reviewed_by     INT UNSIGNED NULL,
+    reviewed_at     DATETIME     NULL,
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_doctors_user (user_id),
     UNIQUE KEY uq_doctors_code (code),
     KEY idx_doctors_status (approval_status),
     CONSTRAINT fk_doctors_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL,
-    CONSTRAINT fk_doctors_hospital FOREIGN KEY (hospital_id) REFERENCES hospitals (id)
+    CONSTRAINT fk_doctors_hospital FOREIGN KEY (hospital_id) REFERENCES hospitals (id),
+    CONSTRAINT fk_doctors_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A parent or legal guardian who may open a child's record once verified.
@@ -392,6 +395,31 @@ CREATE TABLE family_history (
     CONSTRAINT fk_family_history_patient FOREIGN KEY (patient_id) REFERENCES patients (id) ON DELETE CASCADE,
     CONSTRAINT fk_family_history_user FOREIGN KEY (updated_by) REFERENCES users (id) ON DELETE SET NULL,
     CONSTRAINT chk_family_age CHECK (age_at_diagnosis IS NULL OR age_at_diagnosis <= 125)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Files attached to a lab result or a medical report. Files live in the
+-- uploads folder under a random stored_name; original_name is for display only.
+CREATE TABLE attachments (
+    id               INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    patient_id       INT UNSIGNED NOT NULL,
+    lab_result_id    INT UNSIGNED NULL,
+    report_id        INT UNSIGNED NULL,
+    original_name    VARCHAR(255) NOT NULL,
+    stored_name      CHAR(36)     NOT NULL,
+    mime_type        VARCHAR(50)  NOT NULL,
+    size_bytes       INT UNSIGNED NOT NULL,
+    uploaded_by      INT UNSIGNED NULL,
+    created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_attachments_stored (stored_name),
+    KEY idx_attachments_patient (patient_id),
+    KEY idx_attachments_lab (lab_result_id),
+    KEY idx_attachments_report (report_id),
+    CONSTRAINT fk_attachments_patient FOREIGN KEY (patient_id) REFERENCES patients (id) ON DELETE CASCADE,
+    CONSTRAINT fk_attachments_lab FOREIGN KEY (lab_result_id) REFERENCES lab_results (id) ON DELETE CASCADE,
+    CONSTRAINT fk_attachments_report FOREIGN KEY (report_id) REFERENCES medical_reports (id) ON DELETE CASCADE,
+    CONSTRAINT fk_attachments_user FOREIGN KEY (uploaded_by) REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT chk_attachments_target CHECK ((lab_result_id IS NULL) <> (report_id IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Audit trail of record views and clinical changes.

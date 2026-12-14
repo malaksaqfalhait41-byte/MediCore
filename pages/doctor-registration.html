@@ -36,10 +36,16 @@
                     <input class="field" id="demo-name" dir="auto" required maxlength="100" autocomplete="off">
                     <label for="demo-email">Fictional email</label>
                     <input class="field" id="demo-email" dir="ltr" type="email" required maxlength="254" autocomplete="off" placeholder="doctor@example.test">
+                    <label for="registration-specialty">Specialty</label>
+                    <select class="field" id="registration-specialty" required disabled></select>
                     <label for="registration-governorate">Governorate</label>
                     <select class="field" id="registration-governorate" required disabled></select>
                     <label for="registration-hospital">Hospital</label>
                     <select class="field" id="registration-hospital" required disabled></select>
+                    <label for="registration-password">Password</label>
+                    <input class="field" id="registration-password" dir="ltr" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+                    <label for="registration-confirm">Confirm password</label>
+                    <input class="field" id="registration-confirm" dir="ltr" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
                     <button class="button button-primary" type="submit" disabled>Submit registration</button>
                     <p id="registration-status" class="muted" role="status">Loading hospitals…</p>
                     <p id="registration-preview" hidden></p>

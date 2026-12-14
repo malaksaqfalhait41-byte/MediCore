@@ -79,6 +79,31 @@ const medicalStore = (() => {
         return api.post(endpoints[type], { patientId: healthId, fields });
     }
 
+    // Uploads a file for a lab result or medical report that was just saved.
+    function attach(healthId, type, recordId, file) {
+        const form = new FormData();
+        form.append('patientId', healthId);
+        form.append('recordType', type);
+        form.append('recordId', recordId);
+        form.append('file', file);
+        return api.upload('attachments/upload.php', form);
+    }
+
+    // A "View attachment" link followed by the file name as uploaded.
+    function attachmentLink(file) {
+        const link = document.createElement('a');
+        link.className = 'text-link';
+        link.href = api.url('attachments/view.php', { id: file.id });
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'View attachment';
+        const name = document.createElement('span');
+        name.textContent = '(' + file.name + ')';
+        name.dataset.recordEntry = '';
+        name.dir = 'auto';
+        return [link, ' ', name];
+    }
+
     async function saveFamily(healthId, entry) {
         const { family } = await api.post('family-history/save.php', { patientId: healthId, ...entry });
         return family;
@@ -111,5 +136,5 @@ const medicalStore = (() => {
         return [birth, ...events].sort((a, b) => a.entry.date.localeCompare(b.entry.date));
     }
 
-    return { patient, add, saveFamily, overview, search, options, timeline, entryText, entrySummary, formatDate, formatAge };
+    return { patient, add, attach, attachmentLink, saveFamily, overview, search, options, timeline, entryText, entrySummary, formatDate, formatAge };
 })();

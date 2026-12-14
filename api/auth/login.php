@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../helpers/bootstrap.php';
+require __DIR__ . '/../helpers/preferences.php';
 
 require_method('POST');
 $input = read_json_body();
@@ -11,7 +12,7 @@ $identifier = strtolower(clean_text($input['identifier'] ?? ''));
 $password = is_string($input['password'] ?? null) ? $input['password'] : '';
 
 $errors = [];
-if (!in_array($role, ['patient', 'doctor'], true)) {
+if (!in_array($role, ROLES, true)) {
     $errors['role'] = 'Choose a role.';
 }
 if ($identifier === '' || mb_strlen($identifier) > 254) {
@@ -19,6 +20,9 @@ if ($identifier === '' || mb_strlen($identifier) > 254) {
 }
 if ($password === '' || strlen($password) > 72) {
     $errors['password'] = 'Enter your password.';
+}
+if (array_key_exists('remember', $input) && !is_bool($input['remember'])) {
+    $errors['remember'] = 'Choose whether to remember the role.';
 }
 if ($errors) {
     json_error('Complete the highlighted fields.', 422, ['fields' => $errors]);
@@ -65,6 +69,9 @@ if (!$valid || !$user['is_active'] || $user['role'] !== $role
     json_error('Those details do not match the selected role.', 401);
 }
 
+if ($role === 'doctor' && $user['approval_status'] === 'rejected') {
+    json_error('Your doctor registration was not approved.', 403);
+}
 if ($role === 'doctor' && $user['approval_status'] !== 'approved') {
     json_error('Your doctor registration is waiting for approval.', 403);
 }
@@ -77,6 +84,9 @@ $pdo->prepare('DELETE FROM login_attempts WHERE identifier = ?')->execute([$iden
 $pdo->prepare('UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$user['id']]);
 
 login_session($user);
+if (array_key_exists('remember', $input)) {
+    remember_role($input['remember'] ? $role : null);
+}
 $current = current_user();
 log_activity((int) $user['id'], $current['patient_id'] ?? null, 'login');
 

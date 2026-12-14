@@ -5,24 +5,17 @@ require_once __DIR__ . '/records.php';
 
 // Shared create handler for clinical entries. Only approved doctors reach it.
 
-function network_hospital(array $fields, string $field): int
+/**
+ * A facility a doctor may record against: any hospital in the MediCore network,
+ * or the doctor's own hospital when it is outside the network.
+ */
+function allowed_facility(array $fields, string $field, array $user): int
 {
     $id = valid_int($fields[$field] ?? null, $field);
-    $stmt = db()->prepare('SELECT 1 FROM hospitals WHERE id = ? AND network_code IS NOT NULL');
-    $stmt->execute([$id]);
+    $stmt = db()->prepare('SELECT 1 FROM hospitals WHERE id = ? AND (network_code IS NOT NULL OR id = ?)');
+    $stmt->execute([$id, $user['doctor_hospital_id']]);
     if (!$stmt->fetchColumn()) {
         throw new ValidationError('Choose a facility in the MediCore network.', $field);
-    }
-    return $id;
-}
-
-function approved_doctor(array $fields, string $field): int
-{
-    $id = valid_int($fields[$field] ?? null, $field);
-    $stmt = db()->prepare("SELECT 1 FROM doctors WHERE id = ? AND approval_status = 'approved'");
-    $stmt->execute([$id]);
-    if (!$stmt->fetchColumn()) {
-        throw new ValidationError('Choose an approved doctor.', $field);
     }
     return $id;
 }
@@ -42,16 +35,18 @@ function event_date(array $fields, array $patient, string $field = 'date'): stri
 
 /**
  * Validates the submitted fields for one entry type.
+ * The responsible doctor is always the signed-in doctor; a doctor value sent by the client is ignored.
  * Returns [table, column => value map, entry date].
  */
-function clinical_definition(string $type, array $fields, array $patient): array
+function clinical_definition(string $type, array $fields, array $patient, array $user): array
 {
+    $doctorId = (int) $user['doctor_id'];
     switch ($type) {
         case 'visit':
             $date = event_date($fields, $patient);
             return ['visits', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'visit_date' => $date,
                 'visit_type' => required_text($fields, 'type', 120),
                 'department' => required_text($fields, 'department', 120),
@@ -64,8 +59,8 @@ function clinical_definition(string $type, array $fields, array $patient): array
         case 'diagnosis':
             $date = event_date($fields, $patient);
             return ['diagnoses', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'diagnosis' => required_text($fields, 'diagnosis'),
                 'diagnosed_on' => $date,
             ], $date];
@@ -73,8 +68,8 @@ function clinical_definition(string $type, array $fields, array $patient): array
         case 'prescription':
             $date = event_date($fields, $patient);
             return ['prescriptions', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'medication' => required_text($fields, 'medication'),
                 'dosage' => required_text($fields, 'dosage'),
                 'frequency' => required_text($fields, 'frequency'),
@@ -85,8 +80,8 @@ function clinical_definition(string $type, array $fields, array $patient): array
         case 'lab':
             $date = event_date($fields, $patient);
             return ['lab_results', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'test_name' => required_text($fields, 'test'),
                 'test_date' => $date,
                 'report' => required_text($fields, 'report'),
@@ -96,8 +91,8 @@ function clinical_definition(string $type, array $fields, array $patient): array
         case 'report':
             $date = event_date($fields, $patient);
             return ['medical_reports', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'title' => required_text($fields, 'test'),
                 'summary' => required_text($fields, 'report'),
                 'report_date' => $date,
@@ -105,13 +100,13 @@ function clinical_definition(string $type, array $fields, array $patient): array
 
         case 'referral':
             $date = event_date($fields, $patient);
-            $from = network_hospital($fields, 'from');
-            $to = network_hospital($fields, 'to');
+            $from = allowed_facility($fields, 'from', $user);
+            $to = allowed_facility($fields, 'to', $user);
             if ($from === $to) {
                 throw new ValidationError('Choose two different facilities.', 'to');
             }
             return ['referrals', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
+                'doctor_id' => $doctorId,
                 'from_hospital_id' => $from,
                 'to_hospital_id' => $to,
                 'referral_date' => $date,
@@ -127,8 +122,8 @@ function clinical_definition(string $type, array $fields, array $patient): array
                 throw new ValidationError('Choose a date and time that has not passed.', 'date');
             }
             return ['appointments', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'appointment_date' => $date,
                 'appointment_time' => $time . ':00',
                 'appointment_type' => required_text($fields, 'type'),
@@ -139,8 +134,8 @@ function clinical_definition(string $type, array $fields, array $patient): array
         case 'note':
             $date = event_date($fields, $patient);
             return ['medical_notes', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'note' => required_text($fields, 'note'),
                 'note_date' => $date,
                 'visibility' => valid_choice($fields['visibility'] ?? '', ['clinical', 'citizen'], 'visibility'),
@@ -149,8 +144,8 @@ function clinical_definition(string $type, array $fields, array $patient): array
         case 'allergy':
             $date = event_date($fields, $patient);
             return ['allergies', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'allergy' => required_text($fields, 'allergy'),
                 'recorded_on' => $date,
             ], $date];
@@ -158,8 +153,8 @@ function clinical_definition(string $type, array $fields, array $patient): array
         case 'chronic':
             $date = event_date($fields, $patient);
             return ['chronic_conditions', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'condition_name' => required_text($fields, 'condition'),
                 'recorded_on' => $date,
             ], $date];
@@ -167,8 +162,8 @@ function clinical_definition(string $type, array $fields, array $patient): array
         case 'vaccination':
             $date = event_date($fields, $patient);
             return ['vaccinations', [
-                'doctor_id' => approved_doctor($fields, 'doctor'),
-                'hospital_id' => network_hospital($fields, 'facility'),
+                'doctor_id' => $doctorId,
+                'hospital_id' => allowed_facility($fields, 'facility', $user),
                 'vaccine_name' => required_text($fields, 'name'),
                 'vaccination_date' => $date,
             ], $date];
@@ -185,7 +180,7 @@ function handle_clinical_create(string $type): never
     $patient = authorize_patient($user, valid_health_id($input['patientId'] ?? ''));
     $fields = is_array($input['fields'] ?? null) ? $input['fields'] : [];
 
-    [$table, $values, $entryDate] = clinical_definition($type, $fields, $patient);
+    [$table, $values, $entryDate] = clinical_definition($type, $fields, $patient, $user);
     $values = ['patient_id' => (int) $patient['id']] + $values + ['created_by' => (int) $user['id']];
 
     // Table and column names come from the fixed definitions above, never from input.

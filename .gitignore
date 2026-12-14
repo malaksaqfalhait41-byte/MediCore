@@ -1,0 +1,4 @@
+# Uploaded attachments stay on the server only.
+uploads/*
+!uploads/.gitkeep
+!uploads/.htaccess

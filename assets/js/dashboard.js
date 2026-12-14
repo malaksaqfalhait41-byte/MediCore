@@ -4,7 +4,26 @@
 
     const byId = (id) => document.getElementById(id);
     let overview = { totalPatients: 0, recentVisits: [], appointments: [], referrals: [], prescriptions: [], labs: [], conditionAlerts: [], activity: [] };
-    let editorOptions = { facilities: [], doctors: [] };
+    let editorOptions = { facilities: [], doctor: session.doctor, defaultFacilityId: session.doctor.hospital?.id };
+    const maxAttachmentBytes = 5 * 1024 * 1024;
+
+    const hospital = session.doctor.hospital;
+    if (hospital) {
+        // Hospitals outside the demo network bring their Arabic names from the directory.
+        if (hospital.nameAr && !arabicCopy.has(hospital.name)) arabicCopy.set(hospital.name, hospital.nameAr);
+        if (hospital.cityAr && !arabicCopy.has(hospital.city)) arabicCopy.set(hospital.city, hospital.cityAr);
+        byId('doctor-hospital').textContent = hospital.name;
+        byId('doctor-hospital-city').textContent = hospital.city + ' · Fictional workspace';
+    }
+
+    const closeForm = document.querySelector('#patient-profile .profile-heading form');
+    const xmlLink = element('a', 'Download record (XML)', 'button button-outline');
+    xmlLink.download = '';
+    const xmlSpacer = document.createTextNode(' ');
+    function hideXmlLink() {
+        xmlLink.remove();
+        xmlSpacer.remove();
+    }
     // Patients seen in search results or schedules, by Health ID.
     const knownPatients = new Map();
     let activePatient = null;
@@ -44,6 +63,8 @@
         }
         if (!profile.open || requestedPatient !== requested) return;
         activePatient = patient;
+        xmlLink.href = api.url('patients/record-xml.php', { id: patient.id });
+        closeForm.prepend(xmlLink, xmlSpacer);
         renderProfile(patient);
         byId('editor-status').textContent = '';
         profile.querySelector('.demo-editor').open = false;
@@ -58,6 +79,7 @@
     profile.addEventListener('close', () => {
         if (profile.open) return;
         activePatient = requestedPatient = requestedSection = null;
+        hideXmlLink();
         profileContent.hidden = true;
         byId('doctor-family-history').replaceChildren();
     });
@@ -135,6 +157,7 @@
         return entries.map((entry) => {
             const item = element('li');
             item.append(medicalStore.entrySummary({ ...entry, date: entry.date && medicalStore.formatDate(entry.date) }, fields.filter((field) => entry[field])));
+            for (const file of entry.attachments || []) item.append(' · ', ...medicalStore.attachmentLink(file));
             return item;
         });
     }
@@ -177,6 +200,7 @@
     // patient: { id, name } where id is the Health ID.
     function openProfile(patient, section) {
         activePatient = null;
+        hideXmlLink();
         requestedPatient = patient;
         requestedSection = section;
         profileContent.hidden = true;
@@ -347,17 +371,18 @@
 
     const facilityField = ['facility', 'Facility', 'facility'];
     const doctorField = ['doctor', 'Doctor', 'doctor'];
+    const attachmentField = ['attachment', 'Attachment (PDF, JPG or PNG, up to 5 MB)', 'file'];
     const editFields = {
         note: [['note', 'Medical note', 'textarea'], ['visibility', 'Note visibility', 'visibility'], facilityField, doctorField, ['date', 'Date', 'date']],
         diagnosis: [['diagnosis', 'Diagnosis'], facilityField, doctorField, ['date', 'Date', 'date']],
         prescription: [['medication', 'Medication'], ['dosage', 'Dosage'], ['frequency', 'Frequency'], facilityField, ['doctor', 'Prescribing doctor', 'doctor'], ['date', 'Prescription date', 'date']],
         visit: [['type', 'Visit type'], ['facility', 'Facility', 'facility'], doctorField, ['date', 'Visit date', 'date'], ['department', 'Department'], ['diagnosis', 'Diagnosis'], ['treatment', 'Treatment', 'textarea'], ['medications', 'Prescribed medications'], ['followUp', 'Follow-up instructions', 'textarea']],
         referral: [['from', 'Referring facility', 'facility'], ['to', 'Receiving facility', 'facility'], ['date', 'Referral date', 'date'], ['doctor', 'Referring doctor', 'doctor'], ['reason', 'Referral reason', 'textarea']],
-        lab: [['test', 'Test name'], facilityField, doctorField, ['date', 'Test date', 'date'], ['report', 'Result summary', 'textarea']],
+        lab: [['test', 'Test name'], facilityField, doctorField, ['date', 'Test date', 'date'], ['report', 'Result summary', 'textarea'], attachmentField],
         allergy: [['allergy', 'Allergy'], facilityField, doctorField, ['date', 'Date', 'date']],
         chronic: [['condition', 'Chronic condition'], facilityField, doctorField, ['date', 'Date', 'date']],
         vaccination: [['name', 'Vaccine name'], facilityField, doctorField, ['date', 'Date', 'date']],
-        report: [['test', 'Report title'], facilityField, doctorField, ['date', 'Date', 'date'], ['report', 'Report summary', 'textarea']],
+        report: [['test', 'Report title'], facilityField, doctorField, ['date', 'Date', 'date'], ['report', 'Report summary', 'textarea'], attachmentField],
         appointment: [['type', 'Visit type'], facilityField, doctorField, ['date', 'Appointment date', 'date'], ['time', 'Appointment time (Palestine local time)', 'time'], ['department', 'Department']],
     };
 
@@ -365,9 +390,25 @@
         const type = byId('edit-type').value;
         byId('editor-fields').replaceChildren(...editFields[type].map(([key, name, control = 'text']) => {
             const wrap = element('label', name);
+            if (control === 'doctor') {
+                // Entries are always recorded under the signed-in doctor.
+                const doctor = element('input', undefined, 'field');
+                doctor.type = 'text';
+                doctor.readOnly = true;
+                doctor.value = editorOptions.doctor.name;
+                wrap.append(doctor);
+                return wrap;
+            }
+            if (control === 'file') {
+                const file = element('input', undefined, 'field');
+                file.type = 'file';
+                file.name = key;
+                file.accept = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
+                wrap.append(file);
+                return wrap;
+            }
             const choices = {
                 facility: editorOptions.facilities.map(({ id, label }) => [String(id), label]),
-                doctor: editorOptions.doctors.map(({ id, name: doctor }) => [String(id), doctor]),
             }[control];
             const input = element(choices || control === 'visibility' ? 'select' : control === 'textarea' ? 'textarea' : 'input', undefined, 'field');
             input.name = key;
@@ -376,9 +417,12 @@
             if (control === 'visibility') {
                 input.append(new Option('Clinical team only', 'clinical'), new Option('Shared with citizen', 'citizen'));
             } else if (choices) {
-                const placeholder = element('option', control === 'doctor' ? 'Select doctor' : 'Select facility');
+                const placeholder = element('option', 'Select facility');
                 placeholder.value = '';
                 input.append(placeholder, ...choices.map(([value, label]) => new Option(label, value)));
+                // Default to the doctor's own hospital, except for the receiving side of a referral.
+                const own = String(editorOptions.defaultFacilityId);
+                if (key !== 'to' && choices.some(([value]) => value === own)) input.value = own;
             } else if (control !== 'textarea') {
                 input.type = control;
             }
@@ -396,7 +440,10 @@
         event.preventDefault();
         const form = event.currentTarget;
         const type = byId('edit-type').value;
-        const fields = Object.fromEntries(Array.from(new FormData(form), ([key, value]) => [key, value.trim()]));
+        const fields = Object.fromEntries(Array.from(new FormData(form))
+            .filter(([, value]) => typeof value === 'string')
+            .map(([key, value]) => [key, value.trim()]));
+        const attachment = form.querySelector('[name=attachment]')?.files[0];
         const status = byId('editor-status');
         const inputs = Array.from(byId('editor-fields').querySelectorAll('.field'));
         for (const input of inputs) input.removeAttribute('aria-invalid');
@@ -411,12 +458,20 @@
             status.textContent = 'Choose two different facilities.';
             return;
         }
+        if (attachment && (attachment.size > maxAttachmentBytes || !/\.(pdf|jpe?g|png)$/i.test(attachment.name))) {
+            const input = form.querySelector('[name=attachment]');
+            input.setAttribute('aria-invalid', 'true');
+            input.focus();
+            status.textContent = 'Attach a PDF, JPG or PNG file of up to 5 MB.';
+            return;
+        }
         const submit = form.querySelector('[type="submit"]');
         if (!profile.open || !activePatient || submit?.disabled) return;
         const patient = activePatient;
         if (submit) submit.disabled = true;
+        let saved;
         try {
-            await medicalStore.add(patient.id, type, fields);
+            saved = await medicalStore.add(patient.id, type, fields);
         } catch (error) {
             const field = inputs.find((input) => input.name === error.field);
             if (field) {
@@ -428,8 +483,18 @@
         } finally {
             if (submit) submit.disabled = false;
         }
+        let uploadError = null;
+        if (attachment) {
+            try {
+                await medicalStore.attach(patient.id, type, saved.id, attachment);
+            } catch (error) {
+                uploadError = error;
+            }
+        }
         renderEditor();
-        status.textContent = 'Update saved to the health record.';
+        status.textContent = uploadError
+            ? 'Entry saved, but the attachment was not uploaded.' + ' · ' + uploadError.message
+            : 'Update saved to the health record.';
         await refreshRecords();
     });
 

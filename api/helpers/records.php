@@ -112,6 +112,10 @@ function patient_record(array $patientRow, string $viewerRole): array
         [$pid]
     ), 'report');
 
+    $attachments = attachments_by_record($pid);
+    $labs = array_map(static fn (array $lab): array => $lab + ['attachments' => $attachments[$lab['id']] ?? []], $labs);
+    $reports = array_map(static fn (array $report): array => $report + ['attachments' => $attachments[$report['id']] ?? []], $reports);
+
     // Clinical-team notes never leave the server for citizens.
     $noteFilter = $viewerRole === 'doctor' ? '' : "AND x.visibility = 'citizen'";
     $notes = finish_entries(fetch_rows(
@@ -276,4 +280,24 @@ function family_block(int $pid, bool $collected, string $viewerRole): array
         'entries' => $entries,
         'conditions' => FAMILY_CONDITIONS,
     ];
+}
+
+/** Attachments of a patient's lab results and reports, keyed by entry id (L1, MR2). */
+function attachments_by_record(int $pid): array
+{
+    $grouped = [];
+    foreach (fetch_rows(
+        'SELECT id, lab_result_id, report_id, original_name, mime_type, size_bytes
+           FROM attachments WHERE patient_id = ? ORDER BY id',
+        [$pid]
+    ) as $row) {
+        $key = $row['lab_result_id'] !== null ? 'L' . $row['lab_result_id'] : 'MR' . $row['report_id'];
+        $grouped[$key][] = [
+            'id' => (int) $row['id'],
+            'name' => $row['original_name'],
+            'mime' => $row['mime_type'],
+            'size' => (int) $row['size_bytes'],
+        ];
+    }
+    return $grouped;
 }

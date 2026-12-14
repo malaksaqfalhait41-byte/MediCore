@@ -73,7 +73,8 @@ function current_user(): ?array
     $stmt = db()->prepare(
         'SELECT u.id, u.username, u.email, u.role, u.is_active,
                 p.id AS patient_id, p.health_id, p.full_name AS patient_name,
-                d.id AS doctor_id, d.full_name AS doctor_name, d.approval_status, d.specialty
+                d.id AS doctor_id, d.full_name AS doctor_name, d.approval_status, d.specialty,
+                d.hospital_id AS doctor_hospital_id
            FROM users u
            LEFT JOIN patients p ON p.user_id = u.id
            LEFT JOIN doctors d ON d.user_id = u.id
@@ -87,7 +88,11 @@ function current_user(): ?array
         end_session();
         return null;
     }
-    $user['name'] = $user['role'] === 'doctor' ? $user['doctor_name'] : $user['patient_name'];
+    $user['name'] = match ($user['role']) {
+        'doctor' => $user['doctor_name'],
+        'patient' => $user['patient_name'],
+        default => ADMIN_DISPLAY_NAME,
+    };
     $cached = $user;
     return $user;
 }

@@ -105,13 +105,21 @@
             return button;
     }
 
+    // The report button followed by a link for each attached file.
+    function reportActions(lab) {
+        const actions = document.createDocumentFragment();
+        actions.append(reportButton(lab));
+        for (const file of lab.attachments || []) actions.append(' ', ...medicalStore.attachmentLink(file));
+        return actions;
+    }
+
     function renderLabs() {
         renderTable('patient-labs', patient.labs.map(lab => [
-            medicalStore.entryText(lab, 'test'), lab.facility, lab.doctor, dateNode(lab.date), statusBadge(lab.status), reportButton(lab),
+            medicalStore.entryText(lab, 'test'), lab.facility, lab.doctor, dateNode(lab.date), statusBadge(lab.status), reportActions(lab),
         ]), 6);
         byId('personal-reports').replaceChildren(...(patient.reports.length ? patient.reports.map(lab => {
             const item = element('li');
-            item.append(medicalStore.entryText(lab, 'test'), ' · ', dateNode(lab.date), reportButton(lab));
+            item.append(medicalStore.entryText(lab, 'test'), ' · ', dateNode(lab.date), reportActions(lab));
             return item;
         }) : [element('li', 'No reports recorded.')]));
     }
@@ -177,6 +185,7 @@
         if (sequence !== loadSequence) return;
         if (report.open) report.close();
         patient = loaded;
+        byId('download-xml').href = api.url('patients/record-xml.php', { id: patient.id });
         familyHistory.render(byId('family-medical-history'), patient);
         const upcoming = patient.appointments;
         const previous = patient.previousAppointments;
