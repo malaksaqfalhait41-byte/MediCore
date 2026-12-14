@@ -1,0 +1,6 @@
+Options -Indexes
+DirectoryIndex disabled
+
+<FilesMatch "\.(sql|md|log|ini)$">
+    Require all denied
+</FilesMatch>
