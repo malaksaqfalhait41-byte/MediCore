@@ -7,6 +7,9 @@
 .patient-id { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dashboard .profile-button { background: var(--blue-soft); border-color: var(--primary); }
 .dashboard .profile-button:hover { background: var(--primary); color: var(--navy); }
+/* Doctor tables: lighter ghost style so rows are easier to scan. */
+#workspace td .profile-button { background: transparent; border-color: var(--border); color: var(--primary); font-weight: 600; }
+#workspace td .profile-button:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--primary) 14%, transparent); border-color: var(--primary); color: var(--text); }
 .patient-workspace td, .patient-workspace .patient-facts, .patient-workspace .visit-details { font-size: .95rem; }
 .dashboard .patient-summary .patient-id { font-size: clamp(.88rem, 1.6vw, 1.25rem); }
 

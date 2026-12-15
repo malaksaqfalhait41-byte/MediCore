@@ -5,6 +5,10 @@
 .record-history-link { padding: 0 1rem 1rem; }
 [dir="rtl"] :is(table, .hospital-node) { text-align: start; }
 [dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid var(--border); }
+/* Arabic sidebar labels run longer; widen only while the sidebar is a desktop column. */
+@media (min-width: 1025px) {
+    [dir="rtl"] .dashboard { grid-template-columns: 280px minmax(0, 1fr); }
+}
 [dir="rtl"] .sidebar nav a[aria-current="location"] { box-shadow: inset -2px 0 var(--primary); }
 [dir="rtl"] .alert { border-left: 0; border-right: 3px solid; }
 [dir="rtl"] .alert-priority { border-right-color: var(--error); }
